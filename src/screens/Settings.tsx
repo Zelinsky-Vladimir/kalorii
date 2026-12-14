@@ -207,7 +207,7 @@ function DesktopVersion() {
   if (!version) return null;
   return (
     <p className="tiny muted" style={{ margin: '10px 4px 0', lineHeight: '17px' }}>
-      Калории для Windows, версия {version}. Обновляется само.
+      Kcalm для Windows, версия {version}. Обновляется само.
     </p>
   );
 }

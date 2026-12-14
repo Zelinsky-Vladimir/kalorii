@@ -64,7 +64,7 @@ export function Login({ onSkip, error: initialError }: { onSkip: () => void; err
         style={{ textAlign: 'center', lineHeight: '19px', color: inBrowser ? 'var(--acc-text)' : 'var(--muted)' }}
       >
         {inBrowser
-          ? 'Вход открыт в браузере. Выберите аккаунт Google — браузер спросит, открыть ли «Калории», нажмите «Открыть».'
+          ? 'Вход открыт в браузере. Выберите аккаунт Google — браузер спросит, открыть ли Kcalm, нажмите «Открыть».'
           : desktop
             ? 'Откроется браузер со страницей Google. После выбора аккаунта вы вернётесь в приложение.'
             : 'Откроется страница Google. После выбора аккаунта вы вернётесь в приложение.'}

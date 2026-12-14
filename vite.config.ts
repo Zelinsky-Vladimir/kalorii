@@ -15,8 +15,8 @@ export default defineConfig(({ mode }) => {
         registerType: 'autoUpdate',
         includeAssets: ['icon.svg', 'apple-touch-icon.png'],
         manifest: {
-          name: 'Калории',
-          short_name: 'Калории',
+          name: 'Kcalm',
+          short_name: 'Kcalm',
           description: 'Подсчёт калорий и БЖУ',
           lang: 'ru',
           start_url: '/',

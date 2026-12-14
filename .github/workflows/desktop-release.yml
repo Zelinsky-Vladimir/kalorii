@@ -1,4 +1,4 @@
-# Сборка приложения «Калории» для Windows.
+# Сборка приложения Kcalm для Windows.
 # После каждого push в main, где поменялось само приложение, собирается установщик
 # и выкладывается в GitHub Releases. Установленные приложения находят его и обновляются сами.
 name: Desktop release
@@ -62,7 +62,7 @@ jobs:
       - name: Публикация в Releases
         run: |
           $v = "1.0.${{ github.run_number }}"
-          gh release create "v$v" --target "${{ github.sha }}" --title "Калории $v" --notes "Автосборка из ${{ github.sha }}" `
-            "release/Kalorii-Setup-$v.exe" "release/Kalorii-Setup-$v.exe.blockmap" "release/latest.yml"
+          gh release create "v$v" --target "${{ github.sha }}" --title "Kcalm $v" --notes "Автосборка из ${{ github.sha }}" `
+            "release/Kcalm-Setup-$v.exe" "release/Kcalm-Setup-$v.exe.blockmap" "release/latest.yml"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

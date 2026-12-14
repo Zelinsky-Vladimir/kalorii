@@ -1,5 +1,5 @@
 /*
- * «Калории» для Windows (Electron).
+ * Kcalm для Windows (Electron).
  *
  * - Интерфейс тот же, что у сайта: собирается в dist-desktop и открывается по адресу app://kalorii/.
  * - Вход через Google идёт в обычном браузере (Google не пускает во встроенные окна), а код входа
@@ -18,6 +18,10 @@ const DEEP_LINK = 'kalorii';
 const DIST = path.join(__dirname, '..', 'dist-desktop');
 const ASSETS = path.join(__dirname, 'assets');
 const START_URL = 'app://kalorii/';
+// Данные приложения (дневник, вход, настройки) всегда в %APPDATA%\kalorii — как до переименования в Kcalm.
+// Иначе Electron взял бы папку по новому названию, и после обновления всё бы «пропало».
+app.setPath('userData', path.join(app.getPath('appData'), 'kalorii'));
+
 const STATE_FILE = () => path.join(app.getPath('userData'), 'desktop-state.json');
 
 /** @type {BrowserWindow | null} */
@@ -87,7 +91,7 @@ function createWindow({ hidden }) {
     y: saved?.y,
     minWidth: 380,
     minHeight: 560,
-    title: 'Калории',
+    title: 'Kcalm',
     backgroundColor: readState().theme === 'dark' ? '#0E1014' : '#F1F3F6',
     icon: path.join(ASSETS, 'icon.png'),
     autoHideMenuBar: true,
@@ -129,7 +133,7 @@ function createWindow({ hidden }) {
     const state = readState();
     if (!state.trayHintShown && tray) {
       tray.displayBalloon({
-        title: 'Калории работают в трее',
+        title: 'Kcalm работает в трее',
         content: 'Окно свёрнуто сюда. Чтобы выйти совсем — правая кнопка по значку → «Выход».',
         iconType: 'info',
       });
@@ -151,7 +155,7 @@ const fmt = (n) => Math.round(n).toLocaleString('ru-RU');
 
 function updateTray() {
   if (!tray) return;
-  const line = today ? `Сегодня: ${fmt(today.eaten)} из ${fmt(today.goal)} ккал` : 'Калории';
+  const line = today ? `Сегодня: ${fmt(today.eaten)} из ${fmt(today.goal)} ккал` : 'Kcalm';
   tray.setToolTip(line);
   tray.setContextMenu(
     Menu.buildFromTemplate([
@@ -196,7 +200,7 @@ function setupUpdates() {
       return;
     }
     new Notification({
-      title: 'Калории: обновление готово',
+      title: 'Kcalm: обновление готово',
       body: `Версия ${info.version} установится, когда вы свернёте окно в трей или выйдете из приложения.`,
     }).show();
   });

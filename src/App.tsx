@@ -183,7 +183,7 @@ export default function App() {
       <div className="d-app">
         <header className="d-header">
           <div className="d-brand display">
-            <Logo /> Калории
+            <Logo /> Kcalm
           </div>
           <nav className="d-nav" aria-label="Разделы">
             {TABS.map((t) => (

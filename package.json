@@ -35,14 +35,14 @@
   "allowScripts": {
     "electron-winstaller": false
   },
-  "description": "Калории: дневник калорий и БЖУ",
+  "description": "Kcalm: дневник калорий и БЖУ",
   "author": "Zelinsky-Vladimir",
   "main": "electron/main.cjs",
   "build": {
     "appId": "app.kalorii.desktop",
-    "productName": "Калории",
+    "productName": "Kcalm",
     "executableName": "Kalorii",
-    "artifactName": "Kalorii-Setup-${version}.${ext}",
+    "artifactName": "Kcalm-Setup-${version}.${ext}",
     "directories": {
       "output": "release",
       "buildResources": "build"
@@ -68,7 +68,7 @@
       "perMachine": false,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Калории",
+      "shortcutName": "Kcalm",
       "runAfterFinish": true,
       "deleteAppDataOnUninstall": false
     },
