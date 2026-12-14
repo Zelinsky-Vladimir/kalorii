@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Калории — вход</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        background: #0e1014;
+        color: #e9ecf1;
+        font: 15px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif;
+      }
+      main {
+        max-width: 380px;
+        padding: 24px;
+        text-align: center;
+      }
+      h1 {
+        font-size: 20px;
+        margin: 0 0 8px;
+      }
+      p {
+        color: #8d95a3;
+        margin: 0 0 20px;
+      }
+      a.btn {
+        display: inline-block;
+        padding: 12px 20px;
+        border-radius: 12px;
+        background: #9be36a;
+        color: #0e1014;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      .err {
+        color: #ff8a7a;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1 id="title">Возвращаемся в «Калории»…</h1>
+      <p id="text">Если браузер спросит, открыть ли приложение «Калории», нажмите «Открыть». Потом эту вкладку можно закрыть.</p>
+      <a class="btn" id="open" href="#">Открыть «Калории»</a>
+    </main>
+    <script>
+      // Страница для приложения «Калории» на Windows: Supabase возвращает сюда после входа через Google,
+      // а мы передаём одноразовый код входа в приложение ссылкой kalorii://auth?code=…
+      // Сам по себе код бесполезен: обменять его на вход может только приложение, начавшее вход.
+      (function () {
+        var params = new URLSearchParams(location.search);
+        var link = 'kalorii://auth?' + params.toString();
+        var btn = document.getElementById('open');
+        btn.href = link;
+        if (!params.get('code')) {
+          document.getElementById('title').textContent = 'Вход не удался';
+          var t = document.getElementById('text');
+          t.className = 'err';
+          t.textContent =
+            params.get('error_description') || 'Google не вернул код входа. Закройте вкладку и попробуйте ещё раз в приложении.';
+        }
+        // убираем код из адресной строки и истории
+        history.replaceState(null, '', location.pathname);
+        location.href = link;
+      })();
+    </script>
+  </body>
+</html>

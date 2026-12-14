@@ -15,7 +15,8 @@ import type { RealtimeChannel, Session } from '@supabase/supabase-js';
 import { useSyncExternalStore } from 'react';
 import type { Goals } from '../types';
 import { db } from './db';
-import { supabase } from './supabase';
+import { finishDesktopSignIn, supabase } from './supabase';
+import { desktop } from './desktop';
 import {
   canClearDirty,
   entryFromRemote,
@@ -291,6 +292,16 @@ export async function startSync(): Promise<void> {
       }
     }, 0);
   });
+
+  // приложение для Windows: код входа приходит из браузера ссылкой kalorii://auth?code=…
+  if (desktop) {
+    const finish = (link: string) =>
+      finishDesktopSignIn(link).catch((e) =>
+        setStatus({ error: (e as Error).message || 'Не удалось войти', state: status.user ? status.state : 'signed-out' }),
+      );
+    desktop.onAuthCallback(finish);
+    desktop.takePendingAuth().then((links) => links.forEach(finish));
+  }
 
   // сколько изменений ждёт отправки; любое новое изменение запускает отправку
   liveQuery(async () => {

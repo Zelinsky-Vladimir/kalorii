@@ -13,7 +13,8 @@ import {
 } from './lib/data';
 import { db } from './lib/db';
 import { addDays, todayKey } from './lib/dates';
-import { amountLabel, defaultQuantity } from './lib/nutrition';
+import { amountLabel, defaultQuantity, sumEntries } from './lib/nutrition';
+import { desktop as bridge } from './lib/desktop';
 import { AddSheet, EditSheet } from './components/Sheets';
 import { SearchPanel } from './components/SearchPanel';
 import { Icon, Logo, Toast, useMediaQuery, type IconName, type ToastData } from './components/ui';
@@ -50,6 +51,12 @@ export default function App() {
   const entries = useEntries(date);
   const goals = useGoals();
   const sync = useSyncStatus();
+
+  // приложение для Windows: «сколько съедено сегодня» у значка в трее
+  const todayEaten = Math.round(sumEntries(useEntries(todayKey())).kcal);
+  useEffect(() => {
+    bridge?.setToday(todayEaten, goals.kcal);
+  }, [todayEaten, goals.kcal]);
 
   // после входа — сразу в дневник
   useEffect(() => {

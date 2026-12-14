@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { signInWithGoogle } from '../lib/supabase';
 import { Logo } from '../components/ui';
+import { desktop } from '../lib/desktop';
 
 function GoogleIcon() {
   return (
@@ -21,13 +22,18 @@ const ruError = (m: string) => {
 
 export function Login({ onSkip, error: initialError }: { onSkip: () => void; error?: string }) {
   const [busy, setBusy] = useState(false);
+  const [inBrowser, setInBrowser] = useState(false);
   const [error, setError] = useState(initialError ? ruError(initialError) : '');
 
   const google = async () => {
     setBusy(true);
     setError('');
     try {
-      await signInWithGoogle(); // дальше браузер уходит на страницу Google
+      // на сайте браузер уходит на страницу Google; в приложении для Windows она открывается в браузере
+      if ((await signInWithGoogle()) === 'external') {
+        setInBrowser(true);
+        setBusy(false);
+      }
     } catch (e) {
       setError(ruError((e as Error).message));
       setBusy(false);
@@ -53,8 +59,15 @@ export function Login({ onSkip, error: initialError }: { onSkip: () => void; err
       >
         <GoogleIcon /> Войти через Google
       </button>
-      <p className="small muted" style={{ textAlign: 'center', lineHeight: '19px' }}>
-        Откроется страница Google. После выбора аккаунта вы вернётесь в приложение.
+      <p
+        className="small"
+        style={{ textAlign: 'center', lineHeight: '19px', color: inBrowser ? 'var(--acc)' : 'var(--muted)' }}
+      >
+        {inBrowser
+          ? 'Вход открыт в браузере. Выберите аккаунт Google — браузер спросит, открыть ли «Калории», нажмите «Открыть».'
+          : desktop
+            ? 'Откроется браузер со страницей Google. После выбора аккаунта вы вернётесь в приложение.'
+            : 'Откроется страница Google. После выбора аккаунта вы вернётесь в приложение.'}
       </p>
 
       {error && (

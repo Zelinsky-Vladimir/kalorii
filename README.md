@@ -10,13 +10,17 @@
 2. ✅ Вход через Google и синхронизация через Supabase.
    Как настроить: [SETUP.md](SETUP.md). Без ключей Supabase приложение работает только на устройстве.
 3. ✅ Опубликовано на Vercel: **https://kalorii-rouge.vercel.app**. Установка на iPhone и Windows: [INSTALL.md](INSTALL.md).
+4. ✅ Приложение для Windows (Electron, папка `electron/`): значок в трее и автообновление из GitHub Releases.
+   Запуск из исходников: `npm run desktop`, установщик локально: `npm run dist:desktop`.
    Новая версия публикуется сама после `git push` в ветку `main`.
 
 ### Где что настроено
 
 | Сервис | Что там | Где |
 |---|---|---|
-| GitHub | код (приватный репозиторий) | github.com/Zelinsky-Vladimir/kalorii |
+| GitHub | код (публичный репозиторий; ключей в нём нет) | github.com/Zelinsky-Vladimir/kalorii |
+| GitHub Actions | сборка приложения для Windows, секреты `VITE_SUPABASE_URL` и `VITE_SUPABASE_PUBLISHABLE_KEY` | репозиторий → Settings → Secrets and variables → Actions |
+| GitHub Releases | установщики для Windows, отсюда же приходят автообновления | github.com/Zelinsky-Vladimir/kalorii/releases |
 | Vercel | сайт, переменные `VITE_SUPABASE_URL` и `VITE_SUPABASE_PUBLISHABLE_KEY` | vercel.com → проект kalorii → Settings → Environment Variables |
 | Supabase | база и вход; Site URL и Redirect URLs (сайт + `http://localhost:5173/**`) | supabase.com → проект kalorii → Authentication → URL Configuration |
 | Google Cloud | вход через Google: проект Kalorii, клиент «Kalorii web», список тестовых пользователей | console.cloud.google.com → Google Auth Platform |

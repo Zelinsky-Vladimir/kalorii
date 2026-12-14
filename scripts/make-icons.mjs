@@ -14,6 +14,12 @@ const svg = (radius, scale) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/s
 </svg>`);
 
 const out = (name) => fileURLToPath(new URL(`../public/${name}`, import.meta.url));
+const root = (name) => fileURLToPath(new URL(`../${name}`, import.meta.url));
+
+// десктопное приложение (Electron): иконка установщика/окна и значок в трее
+await sharp(svg(112, 1)).resize(512, 512).png().toFile(root('build/icon.png'));
+await sharp(svg(112, 1)).resize(256, 256).png().toFile(root('electron/assets/icon.png'));
+await sharp(svg(96, 1)).resize(32, 32).png().toFile(root('electron/assets/tray.png'));
 
 await sharp(svg(112, 1)).resize(192, 192).png().toFile(out('pwa-192.png'));
 await sharp(svg(112, 1)).resize(512, 512).png().toFile(out('pwa-512.png'));

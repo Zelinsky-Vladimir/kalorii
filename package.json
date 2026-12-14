@@ -8,22 +8,86 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host",
     "icons": "node scripts/make-icons.mjs",
-    "test": "node --experimental-strip-types --test \"tests/**/*.test.ts\""
+    "test": "node --experimental-strip-types --test \"tests/**/*.test.ts\"",
+    "build:desktop": "tsc --noEmit && vite build --mode desktop",
+    "desktop": "npm run build:desktop && electron .",
+    "dist:desktop": "npm run build:desktop && electron-builder --win --publish never",
+    "release:desktop": "npm run build:desktop && electron-builder --win --publish always"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.120.0",
-    "dexie": "^4.4.7",
-    "dexie-react-hooks": "^4.4.0",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "electron-updater": "^6.8.11"
   },
   "devDependencies": {
+    "@supabase/supabase-js": "^2.120.0",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "dexie": "^4.4.7",
+    "dexie-react-hooks": "^4.4.0",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "sharp": "^0.35.6",
     "typescript": "^7.0.2",
     "vite": "^8.4.3",
     "vite-plugin-pwa": "^2.0.0"
+  },
+  "allowScripts": {
+    "electron-winstaller": false
+  },
+  "description": "Калории: дневник калорий и БЖУ",
+  "author": "Zelinsky-Vladimir",
+  "main": "electron/main.cjs",
+  "build": {
+    "appId": "app.kalorii.desktop",
+    "productName": "Калории",
+    "executableName": "Kalorii",
+    "artifactName": "Kalorii-Setup-${version}.${ext}",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "electron/**",
+      "dist-desktop/**",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Калории",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false
+    },
+    "protocols": [
+      {
+        "name": "Kalorii",
+        "schemes": [
+          "kalorii"
+        ]
+      }
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Zelinsky-Vladimir",
+        "repo": "kalorii",
+        "releaseType": "release"
+      }
+    ]
   }
 }

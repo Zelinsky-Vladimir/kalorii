@@ -1,0 +1,60 @@
+# Сборка приложения «Калории» для Windows.
+# После каждого push в main, где поменялось само приложение, собирается установщик
+# и выкладывается в GitHub Releases. Установленные приложения находят его и обновляются сами.
+name: Desktop release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'electron/**'
+      - 'public/**'
+      - 'build/**'
+      - 'index.html'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'vite.config.ts'
+      - '.github/workflows/desktop-release.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: desktop-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Проверка секретов Supabase
+        run: |
+          if (-not $env:URL -or -not $env:KEY) { Write-Error 'Нет секретов VITE_SUPABASE_URL / VITE_SUPABASE_PUBLISHABLE_KEY'; exit 1 }
+        env:
+          URL: ${{ secrets.VITE_SUPABASE_URL }}
+          KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+
+      - run: npm ci
+
+      # каждая сборка получает новый номер версии: 1.0.<номер запуска>
+      - name: Номер версии
+        run: npm version "1.0.${{ github.run_number }}" --no-git-tag-version
+
+      - run: npm test
+
+      - name: Сборка и публикация
+        run: npm run release:desktop
+        env:
+          # адрес и publishable-ключ Supabase хранятся в Settings → Secrets репозитория, не в коде
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
