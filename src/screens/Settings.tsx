@@ -6,6 +6,7 @@ import { fmtKcal, kcalFromMacros, parseNum } from '../lib/nutrition';
 import { syncNow, useSyncStatus } from '../lib/sync';
 import { signOut } from '../lib/supabase';
 import { syncText } from '../components/SyncLine';
+import { desktop } from '../lib/desktop';
 
 const FIELDS = [
   { key: 'kcal', label: 'Калории', unit: 'ккал', color: 'var(--acc)' },
@@ -169,6 +170,21 @@ export function Settings({ notify, onLogin }: { notify: (text: string) => void; 
         Значения продуктов взяты из таблиц состава продуктов и USDA FoodData Central. Это средние данные: у конкретной
         марки цифры на этикетке могут отличаться.
       </p>
+      <DesktopVersion />
     </>
+  );
+}
+
+/** Приложение для Windows: номер версии (обновляется само из GitHub Releases) */
+function DesktopVersion() {
+  const [version, setVersion] = useState('');
+  useEffect(() => {
+    desktop?.version().then(setVersion);
+  }, []);
+  if (!version) return null;
+  return (
+    <p className="tiny muted" style={{ margin: '10px 4px 0', lineHeight: '17px' }}>
+      Калории для Windows, версия {version}. Обновляется само.
+    </p>
   );
 }
