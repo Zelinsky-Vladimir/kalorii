@@ -1,0 +1,8 @@
+node_modules
+dist
+dev-dist
+# Ключи и локальные настройки никогда не попадают в git
+.env
+.env.*
+!.env.example
+*.log

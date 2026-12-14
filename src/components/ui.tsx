@@ -1,0 +1,176 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+
+const PATHS = {
+  left: <path d="M15 6l-6 6 6 6" />,
+  right: <path d="M9 6l6 6-6 6" />,
+  search: (
+    <>
+      <circle cx="11" cy="11" r="7" />
+      <path d="M20 20l-3.5-3.5" />
+    </>
+  ),
+  plus: <path d="M12 5v14M5 12h14" />,
+  close: <path d="M6 6l12 12M18 6L6 18" />,
+  diary: (
+    <>
+      <path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z" />
+      <path d="M5 17a3 3 0 0 1 3-3h11" />
+    </>
+  ),
+  chart: <path d="M6 20V12M12 20V5M18 20v-9M3 20h18" />,
+  box: (
+    <>
+      <path d="M4 7l8-4 8 4v10l-8 4-8-4z" />
+      <path d="M4 7l8 4 8-4M12 11v10" />
+    </>
+  ),
+  settings: (
+    <>
+      <path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1" />
+      <circle cx="15" cy="6" r="2" />
+      <circle cx="9" cy="12" r="2" />
+      <circle cx="17" cy="18" r="2" />
+    </>
+  ),
+  trash: <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" />,
+  pencil: <path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" />,
+} as const;
+
+export type IconName = keyof typeof PATHS;
+
+export function Icon({ name, size = 22, stroke = 2 }: { name: IconName; size?: number; stroke?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={stroke}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {PATHS[name]}
+    </svg>
+  );
+}
+
+export function Logo({ size = 28 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
+      <circle cx="32" cy="32" r="26" fill="none" stroke="#20242C" strokeWidth="9" />
+      <circle
+        cx="32"
+        cy="32"
+        r="26"
+        fill="none"
+        stroke="#9BE36A"
+        strokeWidth="9"
+        strokeLinecap="round"
+        strokeDasharray="106 164"
+        transform="rotate(-90 32 32)"
+      />
+    </svg>
+  );
+}
+
+export function Bar({ value, max, color, thick }: { value: number; max: number; color: string; thick?: boolean }) {
+  const pct = max > 0 ? Math.min(100, (value / max) * 100) : 0;
+  return (
+    <div className={thick ? 'bar thick' : 'bar'}>
+      <div style={{ width: `${pct}%`, background: value > max ? 'var(--f)' : color }} />
+    </div>
+  );
+}
+
+/** Нижняя шторка на телефоне, окно по центру на компьютере. Esc закрывает. */
+export function Sheet({ label, onClose, children }: { label: string; onClose: () => void; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    const prev = document.activeElement as HTMLElement | null;
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      prev?.focus?.();
+    };
+  }, [onClose]);
+  return (
+    <div className="overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="sheet" role="dialog" aria-modal="true" aria-label={label} ref={ref}>
+        <div className="handle" />
+        {children}
+      </div>
+    </div>
+  );
+}
+
+export interface ToastData {
+  text: string;
+  action?: { label: string; run: () => void };
+}
+
+export function Toast({ data, onDone }: { data: ToastData; onDone: () => void }) {
+  useEffect(() => {
+    const t = setTimeout(onDone, 5000);
+    return () => clearTimeout(t);
+  }, [data, onDone]);
+  return (
+    <div className="toast" role="status">
+      <span>{data.text}</span>
+      {data.action && (
+        <button
+          onClick={() => {
+            data.action!.run();
+            onDone();
+          }}
+        >
+          {data.action.label}
+        </button>
+      )}
+    </div>
+  );
+}
+
+export function useMediaQuery(q: string): boolean {
+  const [m, setM] = useState(() => matchMedia(q).matches);
+  useEffect(() => {
+    const mq = matchMedia(q);
+    const on = () => setM(mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, [q]);
+  return m;
+}
+
+/** Подсветка совпадения в названии (по началу слов) */
+export function Highlight({ text, query }: { text: string; query: string }) {
+  const q = query.trim().toLowerCase().replace(/ё/g, 'е');
+  if (q.length < 2) return <>{text}</>;
+  const norm = text.toLowerCase().replace(/ё/g, 'е');
+  const first = q.split(/\s+/)[0];
+  // подсвечиваем общий префикс первого слова запроса с подходящим словом названия
+  const re = /[a-zа-яіїєґ0-9]+/gi;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(norm))) {
+    let k = 0;
+    while (k < first.length && k < m[0].length && first[k] === m[0][k]) k++;
+    if (k >= 2) {
+      const s = m.index;
+      return (
+        <>
+          {text.slice(0, s)}
+          <mark>{text.slice(s, s + k)}</mark>
+          {text.slice(s + k)}
+        </>
+      );
+    }
+  }
+  return <>{text}</>;
+}

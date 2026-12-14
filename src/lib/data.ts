@@ -1,0 +1,166 @@
+import { useLiveQuery } from 'dexie-react-hooks';
+import { useMemo } from 'react';
+import baseFoods from '../data/foods.json';
+import type { CustomFood, Entry, Food, Goals, Quantity } from '../types';
+import { db, DEFAULT_GOALS, newId } from './db';
+import { gramsOf } from './nutrition';
+import { buildIndex } from './search';
+
+const BASE: Food[] = baseFoods as Food[];
+
+export function customToFood(c: CustomFood): Food {
+  return { id: c.id, name: c.name, kcal: c.kcal, p: c.p, f: c.f, c: c.c, piece: c.piece, pieceName: c.pieceName, custom: true };
+}
+
+/** Свои продукты (без удалённых) */
+export function useCustomFoods(): CustomFood[] {
+  return (
+    useLiveQuery(async () => (await db.customFoods.toArray()).filter((c) => c.deleted_at == null), []) ?? []
+  );
+}
+
+/** Встроенная база + свои продукты и поисковый индекс по ним */
+export function useFoodIndex() {
+  const custom = useCustomFoods();
+  return useMemo(() => {
+    const foods = [...custom.map(customToFood), ...BASE];
+    return { foods, index: buildIndex(foods) };
+  }, [custom]);
+}
+
+export function findFood(foods: Food[], id: string | null): Food | undefined {
+  return id ? foods.find((f) => f.id === id) : undefined;
+}
+
+export function useEntries(date: string): Entry[] {
+  return (
+    useLiveQuery(
+      async () =>
+        (await db.entries.where('date').equals(date).toArray())
+          .filter((e) => e.deleted_at == null)
+          .sort((a, b) => a.created_at - b.created_at),
+      [date],
+    ) ?? []
+  );
+}
+
+export function useEntriesRange(from: string, to: string): Entry[] {
+  return (
+    useLiveQuery(
+      async () =>
+        (await db.entries.where('date').between(from, to, true, true).toArray()).filter((e) => e.deleted_at == null),
+      [from, to],
+    ) ?? []
+  );
+}
+
+export function useGoals(): Goals {
+  return useLiveQuery(async () => ((await db.settings.get('goals'))?.value as Goals) ?? DEFAULT_GOALS, []) ?? DEFAULT_GOALS;
+}
+
+export interface RecentItem {
+  food: Food;
+  quantity: Quantity;
+  grams: number;
+}
+
+/** Недавние продукты с последним количеством */
+export function useRecent(foods: Food[], limit = 20): RecentItem[] {
+  const recent = useLiveQuery(async () => {
+    const out: Entry[] = [];
+    const seen = new Set<string>();
+    await db.entries
+      .orderBy('created_at')
+      .reverse()
+      .until(() => out.length >= limit)
+      .each((e) => {
+        if (e.deleted_at != null) return;
+        const key = e.foodId ?? e.name;
+        if (seen.has(key)) return;
+        seen.add(key);
+        out.push(e);
+      });
+    return out;
+  }, [limit]);
+
+  return useMemo(() => {
+    const items: RecentItem[] = [];
+    for (const e of recent ?? []) {
+      const food: Food = findFood(foods, e.foodId) ?? {
+        id: e.foodId ?? `entry:${e.id}`,
+        name: e.name,
+        kcal: e.kcal,
+        p: e.p,
+        f: e.f,
+        c: e.c,
+        piece: e.pieceGrams,
+        pieceName: e.pieceName,
+      };
+      const quantity: Quantity =
+        e.unit === 'piece' && e.pieces ? { unit: 'piece', value: e.pieces } : { unit: 'g', value: e.grams };
+      items.push({ food, quantity, grams: e.grams });
+    }
+    return items;
+  }, [recent, foods]);
+}
+
+/** Добавить запись в дневник. Значения на 100 г копируются в запись, чтобы история не менялась. */
+export async function addEntry(date: string, food: Food, quantity: Quantity): Promise<Entry> {
+  // штуки без веса штуки посчитать нельзя — подстрахуемся
+  const q: Quantity = quantity.unit === 'piece' && !food.piece ? { unit: 'g', value: 100 } : quantity;
+  const now = Date.now();
+  const piece = q.unit === 'piece';
+  const entry: Entry = {
+    id: newId(),
+    date,
+    foodId: food.id.startsWith('entry:') ? null : food.id,
+    name: food.name,
+    kcal: food.kcal,
+    p: food.p,
+    f: food.f,
+    c: food.c,
+    grams: Math.round(gramsOf(q, food.piece) * 10) / 10,
+    unit: q.unit,
+    pieces: piece ? q.value : undefined,
+    pieceGrams: food.piece,
+    pieceName: food.pieceName,
+    created_at: now,
+    updated_at: now,
+    deleted_at: null,
+    dirty: 1,
+  };
+  await db.entries.put(entry);
+  return entry;
+}
+
+export async function updateEntryQuantity(e: Entry, q: Quantity): Promise<void> {
+  const piece = q.unit === 'piece';
+  await db.entries.update(e.id, {
+    unit: q.unit,
+    pieces: piece ? q.value : undefined,
+    grams: Math.round(gramsOf(q, e.pieceGrams) * 10) / 10,
+    updated_at: Date.now(),
+    dirty: 1,
+  });
+}
+
+/** Мягкое удаление: запись помечается удалённой, чтобы удаление дошло до других устройств */
+export async function softDeleteEntry(id: string): Promise<void> {
+  const now = Date.now();
+  await db.entries.update(id, { deleted_at: now, updated_at: now, dirty: 1 });
+}
+
+export async function restoreEntry(id: string): Promise<void> {
+  await db.entries.update(id, { deleted_at: null, updated_at: Date.now(), dirty: 1 });
+}
+
+export async function saveCustomFood(data: Omit<CustomFood, 'id' | 'updated_at' | 'deleted_at' | 'dirty'>, id?: string) {
+  const row: CustomFood = { ...data, id: id ?? newId(), updated_at: Date.now(), deleted_at: null, dirty: 1 };
+  await db.customFoods.put(row);
+  return row;
+}
+
+export async function softDeleteCustomFood(id: string): Promise<void> {
+  const now = Date.now();
+  await db.customFoods.update(id, { deleted_at: now, updated_at: now, dirty: 1 });
+}
