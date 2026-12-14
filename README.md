@@ -9,7 +9,20 @@
 1. ✅ Локальное приложение со встроенной базой продуктов.
 2. ✅ Вход через Google и синхронизация через Supabase.
    Как настроить: [SETUP.md](SETUP.md). Без ключей Supabase приложение работает только на устройстве.
-3. ⏳ Бесплатный деплой (Vercel) и установка на iPhone и Windows.
+3. ✅ Опубликовано на Vercel: **https://kalorii-rouge.vercel.app**. Установка на iPhone и Windows: [INSTALL.md](INSTALL.md).
+   Новая версия публикуется сама после `git push` в ветку `main`.
+
+### Где что настроено
+
+| Сервис | Что там | Где |
+|---|---|---|
+| GitHub | код (приватный репозиторий) | github.com/Zelinsky-Vladimir/kalorii |
+| Vercel | сайт, переменные `VITE_SUPABASE_URL` и `VITE_SUPABASE_PUBLISHABLE_KEY` | vercel.com → проект kalorii → Settings → Environment Variables |
+| Supabase | база и вход; Site URL и Redirect URLs (сайт + `http://localhost:5173/**`) | supabase.com → проект kalorii → Authentication → URL Configuration |
+| Google Cloud | вход через Google: проект Kalorii, клиент «Kalorii web», список тестовых пользователей | console.cloud.google.com → Google Auth Platform |
+
+Если адрес сайта поменяется (например, свой домен), добавьте новый адрес в Supabase (Site URL и Redirect URLs)
+и в Google (Authorized JavaScript origins).
 
 ## Запуск на компьютере
 
