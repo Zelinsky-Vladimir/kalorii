@@ -53,7 +53,7 @@ export function Login({ onSkip, error: initialError }: { onSkip: () => void; err
 
       <button
         className="btn btn-lg btn-block"
-        style={{ background: '#fff', color: '#1f1f1f', marginTop: 12 }}
+        style={{ background: '#fff', color: '#1f1f1f', marginTop: 12, border: '1px solid var(--google-btn-border)' }}
         disabled={busy}
         onClick={google}
       >
@@ -61,7 +61,7 @@ export function Login({ onSkip, error: initialError }: { onSkip: () => void; err
       </button>
       <p
         className="small"
-        style={{ textAlign: 'center', lineHeight: '19px', color: inBrowser ? 'var(--acc)' : 'var(--muted)' }}
+        style={{ textAlign: 'center', lineHeight: '19px', color: inBrowser ? 'var(--acc-text)' : 'var(--muted)' }}
       >
         {inBrowser
           ? 'Вход открыт в браузере. Выберите аккаунт Google — браузер спросит, открыть ли «Калории», нажмите «Открыть».'

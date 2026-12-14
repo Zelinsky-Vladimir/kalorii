@@ -88,7 +88,7 @@ function createWindow({ hidden }) {
     minWidth: 380,
     minHeight: 560,
     title: 'Калории',
-    backgroundColor: '#0E1014',
+    backgroundColor: readState().theme === 'dark' ? '#0E1014' : '#F1F3F6',
     icon: path.join(ASSETS, 'icon.png'),
     autoHideMenuBar: true,
     show: false,
@@ -232,6 +232,11 @@ function start() {
     }
   });
   ipcMain.handle('version', () => app.getVersion());
+  ipcMain.on('theme', (_e, theme) => {
+    if (theme !== 'light' && theme !== 'dark') return;
+    if (readState().theme !== theme) writeState({ theme });
+    win?.setBackgroundColor(theme === 'dark' ? '#0E1014' : '#F1F3F6');
+  });
 
   tray = new Tray(path.join(ASSETS, 'tray.png'));
   tray.on('click', showWindow);

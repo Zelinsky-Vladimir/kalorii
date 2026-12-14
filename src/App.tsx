@@ -194,13 +194,8 @@ export default function App() {
           </nav>
           <div style={{ flex: 1 }} />
           {tab === 'diary' && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <div style={{ minWidth: 260 }}>
-                <DayHeader date={date} setDate={setDate} />
-              </div>
-              <span className="tiny muted">
-                <kbd>Alt</kbd> + <kbd>←</kbd> <kbd>→</kbd>
-              </span>
+            <div style={{ minWidth: 260 }}>
+              <DayHeader date={date} setDate={setDate} />
             </div>
           )}
           <SyncLine onLogin={() => openTab('login')} style={{ marginTop: 0 }} />
@@ -218,26 +213,6 @@ export default function App() {
                 onAdd={doAdd}
                 onCreateCustom={createCustom}
               />
-              <div className="keys">
-                <span>
-                  <kbd>↑</kbd> <kbd>↓</kbd> выбрать продукт
-                </span>
-                <span>
-                  <kbd>Enter</kbd> добавить
-                </span>
-                <span>
-                  <kbd>Tab</kbd> к количеству
-                </span>
-                <span>
-                  <kbd>Esc</kbd> очистить поиск
-                </span>
-                <span>
-                  <kbd>Ctrl</kbd> <kbd>K</kbd> фокус в поиск
-                </span>
-                <span>
-                  <kbd>Alt</kbd> <kbd>←</kbd> <kbd>→</kbd> другой день
-                </span>
-              </div>
             </section>
             <section className="d-right" aria-label="Итоги дня">
               <DaySummary entries={entries} goals={goals} />

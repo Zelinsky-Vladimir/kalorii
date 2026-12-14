@@ -6,6 +6,8 @@ export interface DesktopBridge {
   onAuthCallback(cb: (url: string) => void): () => void;
   setToday(eaten: number, goal: number): void;
   version(): Promise<string>;
+  /** цвет фона окна при следующем запуске, чтобы не мигало */
+  setTheme?(theme: 'light' | 'dark'): void;
 }
 
 export const desktop: DesktopBridge | undefined = (globalThis as { kalorii?: DesktopBridge }).kalorii;

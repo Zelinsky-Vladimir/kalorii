@@ -119,7 +119,7 @@ export function Products({
         {!kcalEntered && (
           <p className="card small muted" style={{ padding: '10px 12px', borderRadius: 12, lineHeight: '18px' }}>
             Калорий нет на этикетке? Посчитаем сами: Б×4 + Ж×9 + У×4 ={' '}
-            <b style={{ color: 'var(--acc)' }}>{fmtKcal(autoKcal)} ккал</b>
+            <b style={{ color: 'var(--acc-text)' }}>{fmtKcal(autoKcal)} ккал</b>
           </p>
         )}
         <label className="field">

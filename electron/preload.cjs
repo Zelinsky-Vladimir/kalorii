@@ -16,4 +16,5 @@ contextBridge.exposeInMainWorld('kalorii', {
   /** сколько съедено сегодня — для подсказки у значка в трее */
   setToday: (eaten, goal) => ipcRenderer.send('today', { eaten, goal }),
   version: () => ipcRenderer.invoke('version'),
+  setTheme: (theme) => ipcRenderer.send('theme', theme),
 });

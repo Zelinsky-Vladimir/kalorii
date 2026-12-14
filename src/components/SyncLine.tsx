@@ -21,7 +21,7 @@ export function syncText(s: SyncStatus): { text: string; color: string } {
       return { text: 'Не удалось синхронизировать · повторим позже', color: 'var(--f)' };
     default:
       if (s.pending) return { text: `Ждёт отправки: ${s.pending}`, color: 'var(--p)' };
-      return { text: s.lastSyncAt ? `Синхронизировано · ${time(s.lastSyncAt)}` : 'Синхронизировано', color: 'var(--acc)' };
+      return { text: s.lastSyncAt ? `Синхронизировано · ${time(s.lastSyncAt)}` : 'Синхронизировано', color: 'var(--acc-text)' };
   }
 }
 
@@ -36,7 +36,7 @@ export function SyncLine({ onLogin, style }: { onLogin: () => void; style?: Reac
       {s.state === 'signed-out' && (
         <button
           onClick={onLogin}
-          style={{ border: 0, background: 'transparent', color: 'var(--acc)', fontWeight: 600, padding: '4px 2px', fontSize: 12 }}
+          style={{ border: 0, background: 'transparent', color: 'var(--acc-text)', fontWeight: 600, padding: '4px 2px', fontSize: 12 }}
         >
           · Войти
         </button>

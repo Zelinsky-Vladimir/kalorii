@@ -59,7 +59,7 @@ export function Icon({ name, size = 22, stroke = 2 }: { name: IconName; size?: n
 export function Logo({ size = 28 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
-      <circle cx="32" cy="32" r="26" fill="none" stroke="#20242C" strokeWidth="9" />
+      <circle cx="32" cy="32" r="26" fill="none" style={{ stroke: 'var(--s3)' }} strokeWidth="9" />
       <circle
         cx="32"
         cy="32"

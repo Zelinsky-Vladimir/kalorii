@@ -109,12 +109,7 @@ export function SearchPanel({ index, recent, desktop, inputRef, onPick, onAdd, o
             onKeyDown={onKeyDown}
             autoFocus
           />
-          {desktop && (
-            <span className="tiny muted" aria-hidden="true">
-              <kbd>Ctrl</kbd> <kbd>K</kbd>
-            </span>
-          )}
-          {!desktop && query && (
+          {query && (
             <button className="icon-btn ghost" style={{ width: 32, height: 32 }} aria-label="Очистить" onClick={() => setQuery('')}>
               <Icon name="close" size={16} />
             </button>
@@ -125,7 +120,7 @@ export function SearchPanel({ index, recent, desktop, inputRef, onPick, onAdd, o
       {showRecentTitle && (
         <div className="section-head">
           <h2>Недавние</h2>
-          {items.length > 0 && <span className="small muted">{desktop ? 'Enter добавит как в прошлый раз' : '«+» добавит как в прошлый раз'}</span>}
+          {!desktop && items.length > 0 && <span className="small muted">«+» добавит как в прошлый раз</span>}
         </div>
       )}
       {!showRecentTitle && <div style={{ height: 12 }} />}
@@ -186,7 +181,7 @@ export function SearchPanel({ index, recent, desktop, inputRef, onPick, onAdd, o
                 {!desktop && showRecentTitle && (
                   <button
                     className="icon-btn"
-                    style={{ background: 'var(--acc-bg)', color: 'var(--acc)' }}
+                    style={{ background: 'var(--acc-bg)', color: 'var(--acc-text)' }}
                     aria-label={`Добавить ${it.food.name}: ${qtyText(it.food, it.q)}`}
                     onClick={() => onAdd(it.food, it.q)}
                   >
@@ -277,7 +272,7 @@ function InlineAdd({
       </span>
       <span style={{ flex: 1 }} />
       <button className="btn btn-primary" style={{ height: 44, fontSize: 15 }} onClick={onAdd}>
-        Добавить <kbd style={{ background: 'var(--bg)', borderColor: 'var(--bg)' }}>Enter</kbd>
+        Добавить
       </button>
     </div>
   );

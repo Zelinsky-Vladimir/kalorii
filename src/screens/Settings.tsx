@@ -7,6 +7,7 @@ import { syncNow, useSyncStatus } from '../lib/sync';
 import { signOut } from '../lib/supabase';
 import { syncText } from '../components/SyncLine';
 import { desktop } from '../lib/desktop';
+import { setTheme, useTheme, type ThemeChoice } from '../lib/theme';
 
 const FIELDS = [
   { key: 'kcal', label: 'Калории', unit: 'ккал', color: 'var(--acc)' },
@@ -131,7 +132,7 @@ export function Settings({ notify, onLogin }: { notify: (text: string) => void; 
 
       <Account onLogin={onLogin} />
 
-
+      <ThemePicker />
 
       <section className="card" style={{ marginTop: 14, padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
         <h2 style={{ fontSize: 15, fontWeight: 700 }}>Данные</h2>
@@ -172,6 +173,28 @@ export function Settings({ notify, onLogin }: { notify: (text: string) => void; 
       </p>
       <DesktopVersion />
     </>
+  );
+}
+
+const THEMES: { id: ThemeChoice; label: string }[] = [
+  { id: 'light', label: 'Светлая' },
+  { id: 'dark', label: 'Тёмная' },
+  { id: 'system', label: 'Как в системе' },
+];
+
+function ThemePicker() {
+  const theme = useTheme();
+  return (
+    <section className="card" style={{ marginTop: 14, padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <h2 style={{ fontSize: 15, fontWeight: 700 }}>Оформление</h2>
+      <div className="seg" role="group" aria-label="Тема" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
+        {THEMES.map((t) => (
+          <button key={t.id} aria-pressed={theme === t.id} onClick={() => setTheme(t.id)}>
+            {t.label}
+          </button>
+        ))}
+      </div>
+    </section>
   );
 }
 

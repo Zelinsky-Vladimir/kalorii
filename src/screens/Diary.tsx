@@ -44,7 +44,7 @@ export function DaySummary({ entries, goals }: { entries: Entry[]; goals: Goals 
           </div>
           <div style={{ textAlign: 'right' }}>
             <div className="small muted">{left >= 0 ? 'Осталось' : 'Больше цели на'}</div>
-            <div className="display" style={{ fontSize: 24, color: left >= 0 ? 'var(--acc)' : 'var(--f)' }}>
+            <div className="display" style={{ fontSize: 24, color: left >= 0 ? 'var(--acc-text)' : 'var(--f)' }}>
               {fmtKcal(Math.abs(left))}
             </div>
           </div>
@@ -85,7 +85,7 @@ export function EntryList({ entries, onEdit, desktop }: { entries: Entry[]; onEd
       <div className="list">
         {entries.length === 0 && (
           <div className="empty">
-            Пока пусто. {desktop ? 'Найдите продукт слева и нажмите Enter.' : 'Нажмите «Добавить продукт» внизу.'}
+            Пока пусто. {desktop ? 'Найдите продукт слева.' : 'Нажмите «Добавить продукт» внизу.'}
           </div>
         )}
         {entries.map((e) => {
