@@ -51,10 +51,18 @@ jobs:
 
       - run: npm test
 
-      - name: Сборка и публикация
-        run: npm run release:desktop
+      - name: Сборка установщика
+        run: npm run dist:desktop
         env:
           # адрес и publishable-ключ Supabase хранятся в Settings → Secrets репозитория, не в коде
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+
+      # установщик + latest.yml (по нему приложения узнают о новой версии) одним релизом
+      - name: Публикация в Releases
+        run: |
+          $v = "1.0.${{ github.run_number }}"
+          gh release create "v$v" --target "${{ github.sha }}" --title "Калории $v" --notes "Автосборка из ${{ github.sha }}" `
+            "release/Kalorii-Setup-$v.exe" "release/Kalorii-Setup-$v.exe.blockmap" "release/latest.yml"
+        env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

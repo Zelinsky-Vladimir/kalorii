@@ -11,8 +11,7 @@
     "test": "node --experimental-strip-types --test \"tests/**/*.test.ts\"",
     "build:desktop": "tsc --noEmit && vite build --mode desktop",
     "desktop": "npm run build:desktop && electron .",
-    "dist:desktop": "npm run build:desktop && electron-builder --win --publish never",
-    "release:desktop": "npm run build:desktop && electron-builder --win --publish always"
+    "dist:desktop": "npm run build:desktop && electron-builder --win --publish never"
   },
   "dependencies": {
     "electron-updater": "^6.8.11"
