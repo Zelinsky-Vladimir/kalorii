@@ -72,9 +72,10 @@ function Macros({ x }: { x: { kcal: number; p: number; f: number; c: number } })
 
 export function SearchPanel({ index, recent, desktop, inputRef, onPick, onAdd, onCreateCustom, onScan, onBack }: Props) {
   const [query, setQuery] = useState('');
-  // выделенная строка; при новом запросе — снова первая (без задержки, чтобы быстрый Enter не взял старую)
-  const [selState, setSelState] = useState({ query: '', i: 0 });
-  const sel = selState.query === query ? selState.i : 0;
+  // выделенная строка (-1 — ничего не выбрано). Выделяется только по клику или стрелкам;
+  // при новом запросе выделение сбрасывается сразу, чтобы быстрый Enter не взял старую строку
+  const [selState, setSelState] = useState({ query: '', i: -1 });
+  const sel = selState.query === query ? selState.i : -1;
   const setSel = (f: number | ((i: number) => number)) =>
     setSelState({ query, i: typeof f === 'function' ? f(sel) : f });
   const listRef = useRef<HTMLDivElement>(null);
@@ -118,7 +119,9 @@ export function SearchPanel({ index, recent, desktop, inputRef, onPick, onAdd, o
   const hiddenCount = onlineAll.length - onlineItems.length - onlineIncomplete.length;
 
   const items = useMemo(() => [...localItems, ...onlineItems], [localItems, onlineItems]);
-  const selected = items[Math.min(sel, items.length - 1)];
+  const selected = sel >= 0 ? items[Math.min(sel, items.length - 1)] : undefined;
+  // Enter без выбора: при набранном запросе берём первый результат, в «Недавних» — ничего
+  const enterTarget = selected ?? (hasQuery ? items[0] : undefined);
 
   // Количество, которое человек ввёл для выделенного продукта (только на компьютере).
   // Привязано к id продукта: если выделение сменилось, берём его количество по умолчанию.
@@ -153,11 +156,13 @@ export function SearchPanel({ index, recent, desktop, inputRef, onPick, onAdd, o
   };
 
   const addSelected = async () => {
-    if (!selected || saving) return;
-    const q = deskQ ?? selected.q;
-    const food = await resolve(selected);
+    const it = enterTarget;
+    if (!it || saving) return;
+    const q = (it === selected && deskQ) || it.q;
+    const food = await resolve(it);
     onAdd(food, q);
     setQuery('');
+    setSelState({ query: '', i: -1 });
     inputRef.current?.focus();
   };
 
@@ -176,7 +181,7 @@ export function SearchPanel({ index, recent, desktop, inputRef, onPick, onAdd, o
     } else if (e.key === 'Enter') {
       e.preventDefault();
       if (desktop) addSelected();
-      else if (selected) pick(selected);
+      else if (enterTarget) pick(enterTarget);
     } else if (e.key === 'Escape') {
       if (query) {
         e.preventDefault();
