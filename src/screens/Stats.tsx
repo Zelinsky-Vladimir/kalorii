@@ -29,7 +29,7 @@ export function Stats() {
         {fmtRange.format(fromKey(from))} – {fmtRange.format(fromKey(to))} · цель {fmtInt(goals.kcal)} ккал
       </p>
 
-      <section className="card" style={{ padding: '18px 14px 14px' }} aria-label="График калорий">
+      <section className="card stats-chart" style={{ padding: '18px 14px 14px' }} aria-label="График калорий">
         <div className="chart" style={{ height: H + 20 }}>
           <div className="goal" style={{ bottom: (goals.kcal / max) * H }} />
           <span className="tiny muted" style={{ position: 'absolute', right: 2, bottom: (goals.kcal / max) * H + 4 }}>
@@ -59,7 +59,7 @@ export function Stats() {
           ))}
         </div>
       </section>
-      <div className="tiny muted" style={{ display: 'flex', gap: 16, flexWrap: 'wrap', margin: '10px 4px 0' }}>
+      <div className="tiny muted stats-legend" style={{ display: 'flex', gap: 16, flexWrap: 'wrap', margin: '10px 4px 0' }}>
         <span>
           <span style={{ color: 'var(--acc)' }}>■</span> в пределах цели
         </span>
@@ -69,7 +69,8 @@ export function Stats() {
         <span>бледный — сегодня</span>
       </div>
 
-      <section style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10, marginTop: 18 }}>
+      <div className="stats-side">
+      <section className="stats-cards">
         <div className="card" style={{ padding: 14, borderRadius: 18 }}>
           <div className="small muted">Среднее в день</div>
           <div style={{ fontSize: 22, fontWeight: 700, marginTop: 4 }}>
@@ -89,12 +90,13 @@ export function Stats() {
           </div>
         </div>
       </section>
-      <div className="card" style={{ marginTop: 10, padding: '14px 16px', borderRadius: 18, display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: 14 }}>
+      <div className="card stats-macros" style={{ padding: '14px 16px', borderRadius: 18, display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: 14 }}>
         <span className="muted">Средние БЖУ</span>
         <span>
           <span style={{ color: 'var(--p)' }}>Б</span> {fmtInt(avg('p'))} · <span style={{ color: 'var(--f)' }}>Ж</span> {fmtInt(avg('f'))} ·{' '}
           <span style={{ color: 'var(--c)' }}>У</span> {fmtInt(avg('c'))}
         </span>
+      </div>
       </div>
     </>
   );

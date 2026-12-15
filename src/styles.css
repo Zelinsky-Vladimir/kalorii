@@ -195,18 +195,102 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 .chart .barv { width: 100%; border-radius: 8px 8px 4px 4px; min-height: 2px; }
 .chart-labels { display: flex; gap: 10px; padding: 8px 4px 0; }
 .chart-labels div { flex: 1; text-align: center; font-size: 12px; color: var(--muted); }
+.stats-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+.stats-macros { margin-top: 10px; }
+
+/* ---------- мои продукты, настройки ---------- */
+.prod-list-head { margin-top: 28px; }
+.set-card { margin-top: 14px; }
 
 /* ---------- компьютер ---------- */
+/* Три колонки: итоги дня · записи · добавление. Уже 1320 px итоги встают полосой сверху, ниже две колонки. */
 .d-app { min-height: 100vh; }
-.d-header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 14px 28px; border-bottom: 1px solid var(--dock-line); }
-.d-brand { display: flex; align-items: center; gap: 10px; font-size: 18px; }
-.d-nav { display: flex; gap: 4px; }
-.d-nav button { padding: 8px 14px; border: 0; border-radius: 10px; background: transparent; font-size: 14px; color: var(--muted); }
-.d-nav button[aria-current='page'] { background: var(--s2); color: var(--text); font-weight: 600; }
-.d-main { max-width: 1440px; margin: 0 auto; padding: 24px 28px 60px; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
-.d-left { flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 12px; position: sticky; top: 16px; }
-.d-right { flex: 999 1 540px; min-width: 0; }
-.d-page { max-width: 640px; margin: 0 auto; padding: 24px 28px 60px; }
+.d-top { background: var(--s1); border-bottom: 1px solid var(--dock-line); }
+.d-top-in { max-width: 1760px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; min-height: 64px; padding: 8px 40px; }
+.d-brand { display: flex; align-items: center; gap: 10px; font-size: 20px; }
+.d-nav { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--bg); }
+.d-nav button { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border: 0; border-radius: 10px; background: transparent; font-size: 14px; font-weight: 500; color: var(--muted); }
+.d-nav button:hover { color: var(--text); }
+.d-nav button[aria-current='page'] { background: var(--s1); color: var(--text); font-weight: 700; box-shadow: 0 1px 2px rgba(20, 23, 28, 0.08); }
+.d-nav button[aria-current='page'] svg { color: var(--acc-text); }
+:root[data-theme='dark'] .d-nav button[aria-current='page'] { background: var(--s3); box-shadow: none; }
+.d-sync { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--muted); }
+.d-sync-text { display: inline-flex; align-items: center; gap: 8px; }
+.d-login { height: 36px; padding: 0 14px; border: 1px solid var(--line2); border-radius: 10px; background: var(--s1); font-size: 14px; font-weight: 600; }
+
+.d-diary {
+  max-width: 1760px; margin: 0 auto; padding: 28px 40px 60px;
+  display: grid; gap: 24px; align-items: start;
+  grid-template-columns: clamp(280px, 19vw, 340px) minmax(0, 1fr) clamp(360px, 25vw, 440px);
+  grid-template-areas: 'day entries add';
+}
+.d-day { grid-area: day; display: flex; flex-direction: column; gap: 16px; position: sticky; top: 16px; }
+.d-entries { grid-area: entries; min-width: 0; }
+.d-add { grid-area: add; min-width: 0; display: flex; flex-direction: column; gap: 12px; position: sticky; top: 16px; max-height: calc(100vh - 32px); }
+.d-add > .list { overflow-y: auto; min-height: 0; }
+.d-add .section-head { margin: 8px 4px 0; }
+/* в узкой колонке: количество и «Добавить» в одной строке, калории и БЖУ под ними */
+.d-add .inline-add > span:nth-child(2) { order: 3; flex-basis: 100%; }
+.d-add .section-head h2 { font-size: 14px; color: var(--muted); }
+.d-col-head, .d-entries .section-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 64px; margin: 0; padding: 0 4px; }
+.d-col-head h2, .d-entries .section-head h2 { font-family: Manrope, Inter, -apple-system, 'Segoe UI', sans-serif; font-size: 22px; font-weight: 800; letter-spacing: -0.4px; }
+.d-entries .section-head { margin-bottom: 12px; }
+.d-entries .section-head .small { font-size: 14px; }
+
+.d-date { padding: 10px; display: flex; align-items: center; min-height: 64px; }
+.d-date .day-head { width: 100%; }
+.d-date .icon-btn { background: var(--bg); }
+.d-date .day-head h1 { font-size: 22px; }
+
+.d-overview { padding: 24px; display: flex; flex-direction: column; gap: 20px; }
+.d-ring { position: relative; width: 196px; height: 196px; align-self: center; flex-shrink: 0; }
+.d-ring svg { display: block; width: 100%; height: 100%; }
+.d-ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.d-ring-kcal { font-size: 40px; line-height: 46px; letter-spacing: -1px; }
+.d-overview-main { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.d-left-line { display: flex; justify-content: center; align-items: baseline; flex-wrap: wrap; gap: 8px; font-size: 14px; color: var(--muted); }
+.d-left-line .display { font-size: 24px; }
+.d-macros { display: grid; gap: 14px; padding-top: 18px; border-top: 1px solid var(--line); }
+.d-macro-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 7px; font-size: 14px; }
+.d-macro-top b { font-size: 17px; }
+
+@media (max-width: 1319px) {
+  .d-top-in { padding: 8px 28px; }
+  .d-diary { padding: 24px 28px 60px; grid-template-columns: minmax(0, 1fr) clamp(320px, 34vw, 400px); grid-template-areas: 'day day' 'entries add'; }
+  .d-add { position: static; max-height: none; }
+  .d-day { position: static; display: grid; grid-template-columns: 260px minmax(0, 1fr); align-items: stretch; }
+  .d-overview { flex-direction: row; align-items: center; gap: 24px; padding: 16px 22px; }
+  .d-ring { width: 124px; height: 124px; }
+  .d-ring-kcal { font-size: 26px; line-height: 30px; }
+  .d-overview-main { flex: 1; gap: 14px; }
+  .d-left-line { justify-content: flex-start; }
+  .d-macros { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; padding-top: 0; border-top: 0; }
+}
+@media (min-width: 1700px) {
+  .d-entries .row-title, .d-add .row-title { font-size: 16px; }
+  .d-ring-kcal { font-size: 44px; line-height: 50px; }
+}
+
+/* другие разделы на компьютере */
+.d-page { max-width: 1120px; margin: 0 auto; padding: 28px 40px 60px; }
+.d-page-login { max-width: 600px; padding-top: 56px; }
+.d-login-card { padding: 16px 36px 28px; }
+.d-page-stats { display: grid; grid-template-columns: minmax(0, 1fr) 320px; column-gap: 24px; align-items: start; }
+.d-page-stats > .screen-title, .d-page-stats > p { grid-column: 1 / -1; }
+.d-page-stats > .stats-chart { grid-column: 1; grid-row: 3; }
+.d-page-stats > .stats-legend { grid-column: 1; grid-row: 4; }
+.d-page-stats > .stats-side { grid-column: 2; grid-row: 3 / span 2; }
+.d-page-stats .stats-cards { grid-template-columns: minmax(0, 1fr); margin-top: 0; }
+.d-page-products { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; align-items: start; grid-template-areas: 'title lhead' 'form list'; }
+.d-page-products > .screen-title { grid-area: title; }
+.d-page-products > .prod-form { grid-area: form; }
+.d-page-products > .prod-list-head { grid-area: lhead; align-self: end; margin: 6px 4px 16px; }
+.d-page-products > .prod-list-head h2 { font-family: Manrope, Inter, -apple-system, 'Segoe UI', sans-serif; font-size: 26px; font-weight: 800; letter-spacing: -0.5px; }
+.d-page-products > .prod-list { grid-area: list; }
+.d-page-settings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 24px; align-items: start; }
+.d-page-settings > .screen-title, .d-page-settings > .set-foot { grid-column: 1 / -1; margin-bottom: 0; }
+.d-page-settings > .set-goals { grid-column: 1; grid-row: 2 / span 3; }
+.d-page-settings > .set-card { grid-column: 2; margin-top: 0; }
 .inline-add { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-top: 10px; }
 .inline-add .qty-mini { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border); }
 .inline-add .qty-mini:focus-within { border-color: var(--acc); }

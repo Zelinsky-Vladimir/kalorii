@@ -126,7 +126,7 @@ export function Products({
   return (
     <>
       <h1 className="display screen-title">{editId ? 'Изменить продукт' : 'Свой продукт'}</h1>
-      <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <form className="prod-form" onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         {note && (
           <div className="card form-note" role="status">
             <span className="ic">
@@ -216,11 +216,11 @@ export function Products({
         )}
       </form>
 
-      <div className="section-head" style={{ marginTop: 28 }}>
+      <div className="section-head prod-list-head">
         <h2>Мои продукты</h2>
         <span className="small muted">{list.length || ''}</span>
       </div>
-      <div className="list">
+      <div className="list prod-list">
         {list.length === 0 && <div className="empty">Здесь будут продукты, которые вы добавите сами.</div>}
         {list.map((x) => (
           <div className="row" key={x.id}>

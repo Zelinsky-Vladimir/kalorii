@@ -72,6 +72,68 @@ export function DaySummary({ entries, goals }: { entries: Entry[]; goals: Goals 
   );
 }
 
+/** Компьютер: итоги дня одной карточкой — кольцо калорий, остаток и БЖУ */
+export function DayOverview({ entries, goals }: { entries: Entry[]; goals: Goals }) {
+  const t = sumEntries(entries);
+  const left = goals.kcal - t.kcal;
+  const over = left < 0;
+  const R = 84;
+  const C = 2 * Math.PI * R;
+  const share = goals.kcal > 0 ? Math.min(1, t.kcal / goals.kcal) : 0;
+  return (
+    <section className="card d-overview" aria-label="Калории и БЖУ за день">
+      <div className="d-ring">
+        <svg viewBox="0 0 196 196" aria-hidden="true">
+          <circle cx="98" cy="98" r={R} fill="none" style={{ stroke: 'var(--s3)' }} strokeWidth="16" />
+          {share > 0 && (
+            <circle
+              cx="98"
+              cy="98"
+              r={R}
+              fill="none"
+              style={{ stroke: over ? 'var(--f)' : 'var(--acc)', transition: 'stroke-dasharray 0.3s ease' }}
+              strokeWidth="16"
+              strokeLinecap="round"
+              strokeDasharray={`${share * C} ${C}`}
+              transform="rotate(-90 98 98)"
+            />
+          )}
+        </svg>
+        <div className="d-ring-center">
+          <span className="display d-ring-kcal">{fmtKcal(t.kcal)}</span>
+          <span className="small muted">из {fmtInt(goals.kcal)} ккал</span>
+        </div>
+      </div>
+      <div className="d-overview-main">
+        <div className="d-left-line">
+          {over ? 'Больше цели на' : 'Осталось'}
+          <span className="display" style={{ color: over ? 'var(--f)' : 'var(--acc-text)' }}>
+            {fmtKcal(Math.abs(left))}
+          </span>
+          ккал
+        </div>
+        <div className="d-macros">
+          {MACROS.map((m) => (
+            <div key={m.key}>
+              <div className="d-macro-top">
+                <span className="muted" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <span className="dot" style={{ background: m.color }} />
+                  {m.label}
+                </span>
+                <span>
+                  <b className={t[m.key] > goals[m.key] ? 'over' : ''}>{fmtInt(t[m.key])}</b>
+                  <span className="small muted"> / {fmtInt(goals[m.key])} г</span>
+                </span>
+              </div>
+              <Bar value={t[m.key]} max={goals[m.key]} color={m.color} thick />
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function EntryList({ entries, onEdit, desktop }: { entries: Entry[]; onEdit: (e: Entry) => void; desktop?: boolean }) {
   const t = sumEntries(entries);
   return (
@@ -85,7 +147,7 @@ export function EntryList({ entries, onEdit, desktop }: { entries: Entry[]; onEd
       <div className="list">
         {entries.length === 0 && (
           <div className="empty">
-            Пока пусто. {desktop ? 'Найдите продукт слева.' : 'Нажмите «Добавить продукт» внизу.'}
+            Пока пусто. {desktop ? 'Найдите продукт справа.' : 'Нажмите «Добавить продукт» внизу.'}
           </div>
         )}
         {entries.map((e) => {

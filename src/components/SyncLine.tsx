@@ -25,6 +25,25 @@ export function syncText(s: SyncStatus): { text: string; color: string } {
   }
 }
 
+/** Компьютер: состояние синхронизации в верхней полосе; если не вошли — кнопка «Войти» */
+export function SyncBadge({ onLogin }: { onLogin: () => void }) {
+  const s = useSyncStatus();
+  const { text, color } = syncText(s);
+  return (
+    <div className="d-sync" role="status">
+      <span className="d-sync-text">
+        <span className="dot" style={{ background: color }} />
+        {text}
+      </span>
+      {s.state === 'signed-out' && (
+        <button className="d-login" onClick={onLogin}>
+          Войти
+        </button>
+      )}
+    </div>
+  );
+}
+
 /** Строка состояния синхронизации; если не вошли — ссылка «Войти» */
 export function SyncLine({ onLogin, style }: { onLogin: () => void; style?: React.CSSProperties }) {
   const s = useSyncStatus();

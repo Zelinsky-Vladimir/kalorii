@@ -22,7 +22,7 @@ function Account({ onLogin }: { onLogin: () => void }) {
   const s = useSyncStatus();
   const { text, color } = syncText(s);
   return (
-    <section className="card" style={{ marginTop: 14, padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
+    <section className="card set-card" style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
       <h2 style={{ fontSize: 15, fontWeight: 700 }}>Аккаунт и синхронизация</h2>
       {s.state === 'off' ? (
         <p className="small muted" style={{ lineHeight: '19px' }}>
@@ -89,7 +89,7 @@ export function Settings({ notify, onLogin }: { notify: (text: string) => void; 
     <>
       <h1 className="display screen-title">Настройки</h1>
 
-      <section className="card" style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 4 }}>
+      <section className="card set-goals" style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 4 }}>
         <h2 style={{ fontSize: 15, fontWeight: 700, marginBottom: 6 }}>Цели на день</h2>
         {FIELDS.map((fld) => (
           <label
@@ -134,7 +134,7 @@ export function Settings({ notify, onLogin }: { notify: (text: string) => void; 
 
       <ThemePicker />
 
-      <section className="card" style={{ marginTop: 14, padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <section className="card set-card" style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
         <h2 style={{ fontSize: 15, fontWeight: 700 }}>Данные</h2>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
           <button className="btn" onClick={() => exportBackup().catch((e) => notify(`Не получилось: ${e.message}`))}>
@@ -167,7 +167,7 @@ export function Settings({ notify, onLogin }: { notify: (text: string) => void; 
         </p>
       </section>
 
-      <p className="tiny muted" style={{ margin: '18px 4px 0', lineHeight: '17px' }}>
+      <p className="tiny muted set-foot" style={{ margin: '18px 4px 0', lineHeight: '17px' }}>
         Значения продуктов взяты из таблиц состава продуктов и USDA FoodData Central. Это средние данные: у конкретной
         марки цифры на этикетке могут отличаться.
       </p>
@@ -185,7 +185,7 @@ const THEMES: { id: ThemeChoice; label: string }[] = [
 function ThemePicker() {
   const theme = useTheme();
   return (
-    <section className="card" style={{ marginTop: 14, padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
+    <section className="card set-card" style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
       <h2 style={{ fontSize: 15, fontWeight: 700 }}>Оформление</h2>
       <div className="seg" role="group" aria-label="Тема" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
         {THEMES.map((t) => (
@@ -206,7 +206,7 @@ function DesktopVersion() {
   }, []);
   if (!version) return null;
   return (
-    <p className="tiny muted" style={{ margin: '10px 4px 0', lineHeight: '17px' }}>
+    <p className="tiny muted set-foot" style={{ margin: '10px 4px 0', lineHeight: '17px' }}>
       Kcalm для Windows, версия {version}. Обновляется само.
     </p>
   );

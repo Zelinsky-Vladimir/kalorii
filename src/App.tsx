@@ -18,13 +18,13 @@ import { desktop as bridge } from './lib/desktop';
 import { AddSheet, EditSheet } from './components/Sheets';
 import { SearchPanel } from './components/SearchPanel';
 import { Icon, Logo, Toast, useMediaQuery, type IconName, type ToastData } from './components/ui';
-import { DayHeader, DaySummary, EntryList } from './screens/Diary';
+import { DayHeader, DayOverview, DaySummary, EntryList } from './screens/Diary';
 import { Stats } from './screens/Stats';
 import { Products, type ProductDraft } from './screens/Products';
 import { lookupBarcode } from './lib/barcodeLookup';
 import { Settings } from './screens/Settings';
 import { Login } from './screens/Login';
-import { SyncLine } from './components/SyncLine';
+import { SyncBadge, SyncLine } from './components/SyncLine';
 import { useSyncStatus } from './lib/sync';
 
 // сканер грузится только при открытии (камера и распознавание — отдельный кусок кода)
@@ -223,29 +223,39 @@ export default function App() {
   if (desktop) {
     return (
       <div className="d-app">
-        <header className="d-header">
-          <div className="d-brand display">
-            <Logo /> Kcalm
-          </div>
-          <nav className="d-nav" aria-label="Разделы">
-            {TABS.map((t) => (
-              <button key={t.id} aria-current={tab === t.id ? 'page' : undefined} onClick={() => openTab(t.id)}>
-                {t.label === 'Продукты' ? 'Мои продукты' : t.label}
-              </button>
-            ))}
-          </nav>
-          <div style={{ flex: 1 }} />
-          {tab === 'diary' && (
-            <div style={{ minWidth: 260 }}>
-              <DayHeader date={date} setDate={setDate} />
+        <header className="d-top">
+          <div className="d-top-in">
+            <div className="d-brand display">
+              <Logo /> Kcalm
             </div>
-          )}
-          <SyncLine onLogin={() => openTab('login')} style={{ marginTop: 0 }} />
+            <nav className="d-nav" aria-label="Разделы">
+              {TABS.map((t) => (
+                <button key={t.id} aria-current={tab === t.id ? 'page' : undefined} onClick={() => openTab(t.id)}>
+                  <Icon name={t.icon} size={18} />
+                  {t.label === 'Продукты' ? 'Мои продукты' : t.label}
+                </button>
+              ))}
+            </nav>
+            <div style={{ flex: 1 }} />
+            <SyncBadge onLogin={() => openTab('login')} />
+          </div>
         </header>
 
         {tab === 'diary' ? (
-          <main className="d-main">
-            <section className="d-left" aria-label="Добавить продукт">
+          <main className="d-diary">
+            <aside className="d-day" aria-label="Итоги дня">
+              <div className="card d-date">
+                <DayHeader date={date} setDate={setDate} />
+              </div>
+              <DayOverview entries={entries} goals={goals} />
+            </aside>
+            <section className="d-entries" aria-label="Записи за день">
+              <EntryList entries={entries} onEdit={setEditing} desktop />
+            </section>
+            <section className="d-add" aria-label="Добавить продукт">
+              <div className="d-col-head">
+                <h2 className="display">Добавить</h2>
+              </div>
               <SearchPanel
                 index={index}
                 recent={recent}
@@ -254,16 +264,16 @@ export default function App() {
                 onPick={(food, q) => setAdding({ food, q })}
                 onAdd={doAdd}
                 onCreateCustom={createCustom}
-          onScan={() => setScanOpen(true)}
+                onScan={() => setScanOpen(true)}
               />
             </section>
-            <section className="d-right" aria-label="Итоги дня">
-              <DaySummary entries={entries} goals={goals} />
-              <EntryList entries={entries} onEdit={setEditing} desktop />
-            </section>
+          </main>
+        ) : tab === 'login' ? (
+          <main className="d-page d-page-login">
+            <div className="card d-login-card">{otherScreen}</div>
           </main>
         ) : (
-          <main className="d-page">{otherScreen}</main>
+          <main className={`d-page d-page-${tab}`}>{otherScreen}</main>
         )}
         {sheets}
       </div>
