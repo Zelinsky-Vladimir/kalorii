@@ -15,6 +15,8 @@ interface Props {
   /** сразу добавить в дневник */
   onAdd: (food: Food, q: Quantity) => void;
   onCreateCustom: (name: string) => void;
+  /** открыть сканер штрих-кода */
+  onScan: () => void;
   onBack?: () => void;
 }
 
@@ -28,7 +30,7 @@ function qtyText(food: Food, q: Quantity) {
   return q.unit === 'piece' ? `${fmt1(q.value)} ${food.pieceName ?? 'шт'} · ${fmtInt(g)} г` : `${fmtInt(g)} г`;
 }
 
-export function SearchPanel({ index, recent, desktop, inputRef, onPick, onAdd, onCreateCustom, onBack }: Props) {
+export function SearchPanel({ index, recent, desktop, inputRef, onPick, onAdd, onCreateCustom, onScan, onBack }: Props) {
   const [query, setQuery] = useState('');
   // выделенная строка; при новом запросе — снова первая (без задержки, чтобы быстрый Enter не взял старую)
   const [selState, setSelState] = useState({ query: '', i: 0 });
@@ -114,6 +116,15 @@ export function SearchPanel({ index, recent, desktop, inputRef, onPick, onAdd, o
               <Icon name="close" size={16} />
             </button>
           )}
+          <button
+            type="button"
+            className="icon-btn ghost scan-btn"
+            aria-label="Сканировать штрих-код"
+            title="Штрих-код"
+            onClick={onScan}
+          >
+            <Icon name="barcode" size={20} />
+          </button>
         </label>
       </div>
 

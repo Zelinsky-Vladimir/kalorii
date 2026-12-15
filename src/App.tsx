@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import type { Entry, Food, Quantity } from './types';
 import {
   addEntry,
@@ -20,11 +20,20 @@ import { SearchPanel } from './components/SearchPanel';
 import { Icon, Logo, Toast, useMediaQuery, type IconName, type ToastData } from './components/ui';
 import { DayHeader, DaySummary, EntryList } from './screens/Diary';
 import { Stats } from './screens/Stats';
-import { Products } from './screens/Products';
+import { Products, type ProductDraft } from './screens/Products';
+import { lookupBarcode } from './lib/barcodeLookup';
 import { Settings } from './screens/Settings';
 import { Login } from './screens/Login';
 import { SyncLine } from './components/SyncLine';
 import { useSyncStatus } from './lib/sync';
+
+// сканер грузится только при открытии (камера и распознавание — отдельный кусок кода)
+const Scanner = lazy(() => import('./components/Scanner'));
+
+const NOTE_SAVED = 'Нашли в Open Food Facts и сохранили в «Мои продукты»';
+const NOTE_MISSING = 'Такого кода нет в базе — перепишите цифры с этикетки, в следующий раз узнаем сразу';
+const NOTE_PARTIAL = 'В базе нашлась только часть данных — допишите цифры с этикетки, в следующий раз узнаем сразу';
+const NOTE_OFFLINE = 'Нет интернета, поэтому не смогли поискать код в базе — перепишите цифры с этикетки, в следующий раз узнаем сразу';
 
 type Tab = 'diary' | 'stats' | 'products' | 'settings' | 'login';
 const TABS: { id: Tab; label: string; icon: IconName }[] = [
@@ -39,9 +48,10 @@ export default function App() {
   const [date, setDate] = useState(todayKey);
   const [tab, setTab] = useState<Tab>('diary');
   const [searchOpen, setSearchOpen] = useState(false);
-  const [adding, setAdding] = useState<{ food: Food; q: Quantity } | null>(null);
+  const [adding, setAdding] = useState<{ food: Food; q: Quantity; barcode?: string; note?: string } | null>(null);
   const [editing, setEditing] = useState<Entry | null>(null);
-  const [newProductName, setNewProductName] = useState<string | undefined>();
+  const [draft, setDraft] = useState<ProductDraft | undefined>();
+  const [scanOpen, setScanOpen] = useState(false);
   const [toast, setToast] = useState<ToastData | null>(null);
   const clearToast = useCallback(() => setToast(null), []);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -106,15 +116,40 @@ export default function App() {
   };
 
   const openTab = (t: Tab) => {
+    // заготовка формы (из поиска или сканера) нужна, только пока открыты «Продукты»
+    if (t !== 'products') setDraft(undefined);
     setTab(t);
     setSearchOpen(false);
     window.scrollTo(0, 0);
   };
 
   const createCustom = (name: string) => {
-    setNewProductName(name || undefined);
+    setDraft(name ? { name } : undefined);
     openTab('products');
   };
+
+  /** Код со сканера или введённый вручную: свой продукт → Open Food Facts → форма «Свой продукт» */
+  const onBarcode = useCallback(async (code: string) => {
+    const r = await lookupBarcode(code);
+    setScanOpen(false);
+    if (r.kind === 'missing') {
+      const partial = r.partial;
+      const some = partial.name || partial.kcal != null;
+      setDraft({
+        ...partial,
+        pieceName: partial.piece ? 'уп.' : undefined,
+        barcode: r.code,
+        note: r.offline ? NOTE_OFFLINE : some ? NOTE_PARTIAL : NOTE_MISSING,
+      });
+      setTab('products');
+      setSearchOpen(false);
+      window.scrollTo(0, 0);
+      return;
+    }
+    const f = customToFood(r.food);
+    setAdding({ food: f, q: defaultQuantity(f), barcode: code, note: r.kind === 'saved' ? NOTE_SAVED : undefined });
+  }, []);
+  const closeScanner = useCallback(() => setScanOpen(false), []);
 
   const sheets = (
     <>
@@ -122,6 +157,8 @@ export default function App() {
         <AddSheet
           food={adding.food}
           initial={adding.q}
+          barcode={adding.barcode}
+          note={adding.note}
           onClose={() => setAdding(null)}
           onAdd={async (q) => {
             await doAdd(adding.food, q);
@@ -146,6 +183,11 @@ export default function App() {
           }}
         />
       )}
+      {scanOpen && (
+        <Suspense fallback={null}>
+          <Scanner desktop={desktop} onCode={onBarcode} onClose={closeScanner} />
+        </Suspense>
+      )}
       {toast && <Toast data={toast} onDone={clearToast} />}
     </>
   );
@@ -155,9 +197,9 @@ export default function App() {
       <Stats />
     ) : tab === 'products' ? (
       <Products
-        initialName={newProductName}
+        draft={draft}
         onSaved={(food, isNew) => {
-          setNewProductName(undefined);
+          setDraft(undefined);
           const f = customToFood(food);
           setToast({
             text: isNew ? `Сохранено: ${food.name}` : 'Изменения сохранены',
@@ -212,6 +254,7 @@ export default function App() {
                 onPick={(food, q) => setAdding({ food, q })}
                 onAdd={doAdd}
                 onCreateCustom={createCustom}
+          onScan={() => setScanOpen(true)}
               />
             </section>
             <section className="d-right" aria-label="Итоги дня">
@@ -239,6 +282,7 @@ export default function App() {
           onPick={(food, q) => setAdding({ food, q })}
           onAdd={doAdd}
           onCreateCustom={createCustom}
+          onScan={() => setScanOpen(true)}
           onBack={() => setSearchOpen(false)}
         />
         {sheets}

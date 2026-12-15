@@ -23,6 +23,11 @@ db.version(1).stores({
   settings: 'key',
 });
 
+// v2: штрих-код у своих продуктов (индекс для мгновенного поиска при сканировании)
+db.version(2).stores({
+  customFoods: 'id, updated_at, dirty, barcode',
+});
+
 export const DEFAULT_GOALS: Goals = { kcal: 2200, p: 140, f: 70, c: 250, updated_at: 0, dirty: 0 };
 
 export async function getGoals(): Promise<Goals> {

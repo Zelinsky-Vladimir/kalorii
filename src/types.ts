@@ -17,6 +17,8 @@ export interface Food extends Per100 {
   pieceName?: string;
   aliases?: string[];
   custom?: boolean;
+  /** штрих-код (только у своих продуктов) */
+  barcode?: string;
 }
 
 /** Общие поля для всего, что синхронизируется: «последнее изменение побеждает» */
@@ -47,6 +49,8 @@ export interface CustomFood extends Syncable, Per100 {
   name: string;
   piece?: number;
   pieceName?: string;
+  /** штрих-код: только цифры, EAN-13 / EAN-8 */
+  barcode?: string;
 }
 
 export interface Goals extends Per100 {

@@ -11,11 +11,17 @@ function per100Line(x: { kcal: number; p: number; f: number; c: number }) {
 export function AddSheet({
   food,
   initial,
+  barcode,
+  note,
   onAdd,
   onClose,
 }: {
   food: Food;
   initial: Quantity;
+  /** открыто сканером: показать штрих-код */
+  barcode?: string;
+  /** пояснение под названием, например «сохранили в Мои продукты» */
+  note?: string;
   onAdd: (q: Quantity) => void;
   onClose: () => void;
 }) {
@@ -23,7 +29,12 @@ export function AddSheet({
   return (
     <Sheet label={`Добавить: ${food.name}`} onClose={onClose}>
       <div className="sheet-head">
-        <div>
+        <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+          {barcode && (
+            <span className="scan-chip" style={{ marginBottom: 6 }}>
+              <Icon name="barcode" size={16} /> {barcode}
+            </span>
+          )}
           <h2 className="display">{food.name}</h2>
           <p className="small muted" style={{ marginTop: 4, lineHeight: '18px' }}>
             {per100Line(food)}
@@ -38,6 +49,11 @@ export function AddSheet({
           <Icon name="close" size={20} />
         </button>
       </div>
+      {note && (
+        <p className="sheet-note">
+          <Icon name="check" size={18} stroke={2.4} /> {note}
+        </p>
+      )}
       <QuantityEditor
         per100={food}
         piece={food.piece}

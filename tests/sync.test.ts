@@ -46,7 +46,24 @@ test('числа, пришедшие строками, превращаются 
 
 test('свой продукт: туда и обратно', () => {
   const food: CustomFood = { id: 'x', name: 'Батончик', kcal: 303, p: 20, f: 9, c: 35.5, piece: 60, pieceName: 'шт', updated_at: 5, deleted_at: 7, dirty: 1 };
-  assert.deepEqual(foodFromRemote(foodToRemote(food)), { ...food, dirty: 0 });
+  assert.deepEqual(foodFromRemote(foodToRemote(food)), { ...food, barcode: undefined, dirty: 0 });
+});
+
+test('свой продукт со штрих-кодом: туда и обратно', () => {
+  const food: CustomFood = { id: 'y', name: 'Йогурт', kcal: 78, p: 2.9, f: 2.5, c: 11.2, piece: 270, pieceName: 'уп.', barcode: '4601234567890', updated_at: 5, deleted_at: null, dirty: 1 };
+  const r = foodToRemote(food);
+  assert.equal(r.barcode, '4601234567890');
+  assert.deepEqual(foodFromRemote(r), { ...food, dirty: 0 });
+});
+
+test('свой продукт без штрих-кода: на сервер уходит null, обратно — пусто', () => {
+  const food: CustomFood = { id: 'z', name: 'Батончик', kcal: 303, p: 20, f: 9, c: 35, updated_at: 5, deleted_at: null, dirty: 1 };
+  const r = foodToRemote(food);
+  assert.equal(r.barcode, null);
+  assert.equal(foodFromRemote(r).barcode, undefined);
+  // строка со старого сервера, где колонки ещё нет
+  const { barcode: _, ...old } = r;
+  assert.equal(foodFromRemote(old as typeof r).barcode, undefined);
 });
 
 test('последнее изменение побеждает', () => {

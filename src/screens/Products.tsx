@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { CustomFood } from '../types';
 import { saveCustomFood, softDeleteCustomFood, useCustomFoods } from '../lib/data';
 import { fmt1, fmtInt, fmtKcal, kcalFromMacros, parseNum } from '../lib/nutrition';
+import { normalizeBarcode } from '../lib/barcode';
 import { Icon } from '../components/ui';
 
 interface Form {
@@ -11,28 +12,60 @@ interface Form {
   c: string;
   kcal: string;
   piece: string;
+  barcode: string;
+  /** как называется «штука»: шт или уп. (не редактируется) */
+  pieceName: string;
 }
 
-const EMPTY: Form = { name: '', p: '', f: '', c: '', kcal: '', piece: '' };
+/** Заготовка для формы: из поиска (название) или сканера (штрих-код и что удалось узнать) */
+export interface ProductDraft {
+  name?: string;
+  kcal?: number;
+  p?: number;
+  f?: number;
+  c?: number;
+  piece?: number;
+  pieceName?: string;
+  barcode?: string;
+  /** пояснение над формой */
+  note?: string;
+}
+
+const EMPTY: Form = { name: '', p: '', f: '', c: '', kcal: '', piece: '', barcode: '', pieceName: '' };
 const toStr = (n?: number) => (n == null ? '' : String(n).replace('.', ','));
+const fromDraft = (d?: ProductDraft): Form => ({
+  name: d?.name ?? '',
+  p: toStr(d?.p),
+  f: toStr(d?.f),
+  c: toStr(d?.c),
+  kcal: toStr(d?.kcal),
+  piece: toStr(d?.piece),
+  barcode: d?.barcode ?? '',
+  pieceName: d?.pieceName ?? '',
+});
 
 export function Products({
-  initialName,
+  draft,
   onSaved,
   onDeleted,
 }: {
-  initialName?: string;
+  draft?: ProductDraft;
   onSaved: (food: CustomFood, isNew: boolean) => void;
   onDeleted: (food: CustomFood) => void;
 }) {
   const list = [...useCustomFoods()].sort((a, b) => a.name.localeCompare(b.name, 'ru'));
   const [editId, setEditId] = useState<string | null>(null);
-  const [form, setForm] = useState<Form>({ ...EMPTY, name: initialName ?? '' });
+  const [form, setForm] = useState<Form>(() => fromDraft(draft));
+  const [note, setNote] = useState(draft?.note);
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (initialName) setForm({ ...EMPTY, name: initialName });
-  }, [initialName]);
+    if (!draft) return;
+    setForm(fromDraft(draft));
+    setNote(draft.note);
+    setEditId(null);
+    setError('');
+  }, [draft]);
 
   const num = (s: string) => (s.trim() === '' ? 0 : parseNum(s));
   const p = num(form.p);
@@ -52,6 +85,8 @@ export function Products({
     if (kcal <= 0) return setError('Укажите калории или хотя бы одно из Б/Ж/У');
     if (piece !== undefined && !(piece > 0)) return setError('Вес штуки должен быть больше нуля');
     if (p + f + c > 100.5) return setError('Б + Ж + У на 100 г не может быть больше 100 г');
+    const barcode = form.barcode.trim() ? normalizeBarcode(form.barcode) : undefined;
+    if (barcode === null) return setError('В штрих-коде 8 или 13 цифр — проверьте его или оставьте поле пустым');
     setError('');
     const saved = await saveCustomFood(
       {
@@ -61,18 +96,30 @@ export function Products({
         f,
         c,
         piece,
-        pieceName: piece ? 'шт' : undefined,
+        pieceName: piece ? form.pieceName || 'шт' : undefined,
+        barcode,
       },
       editId ?? undefined,
     );
     onSaved(saved, !editId);
     setEditId(null);
     setForm(EMPTY);
+    setNote(undefined);
   };
 
   const startEdit = (x: CustomFood) => {
     setEditId(x.id);
-    setForm({ name: x.name, p: toStr(x.p), f: toStr(x.f), c: toStr(x.c), kcal: toStr(x.kcal), piece: toStr(x.piece) });
+    setForm({
+      name: x.name,
+      p: toStr(x.p),
+      f: toStr(x.f),
+      c: toStr(x.c),
+      kcal: toStr(x.kcal),
+      piece: toStr(x.piece),
+      barcode: x.barcode ?? '',
+      pieceName: x.pieceName ?? '',
+    });
+    setNote(undefined);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -80,6 +127,14 @@ export function Products({
     <>
       <h1 className="display screen-title">{editId ? 'Изменить продукт' : 'Свой продукт'}</h1>
       <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        {note && (
+          <div className="card form-note" role="status">
+            <span className="ic">
+              <Icon name="barcode" size={20} />
+            </span>
+            <p>{note}</p>
+          </div>
+        )}
         <label className="field">
           Название
           <input className="input" value={form.name} onChange={set('name')} placeholder="Например, батончик протеиновый" />
@@ -126,6 +181,18 @@ export function Products({
           Вес одной штуки, г (необязательно)
           <input className="input" inputMode="decimal" value={form.piece} onChange={set('piece')} placeholder="Например, 60" />
         </label>
+        <label className="field">
+          Штрих-код (необязательно)
+          <input
+            className="input"
+            inputMode="numeric"
+            autoComplete="off"
+            value={form.barcode}
+            onChange={set('barcode')}
+            placeholder="Цифры под полосками на упаковке"
+            style={{ letterSpacing: form.barcode ? 0.5 : undefined }}
+          />
+        </label>
         {error && (
           <p role="alert" style={{ color: 'var(--danger)', fontSize: 14 }}>
             {error}
@@ -141,6 +208,7 @@ export function Products({
             onClick={() => {
               setEditId(null);
               setForm(EMPTY);
+              setNote(undefined);
             }}
           >
             Отмена
@@ -160,7 +228,7 @@ export function Products({
               <span className="row-title">{x.name}</span>
               <span className="small muted">
                 {fmtKcal(x.kcal)} ккал · Б {fmt1(x.p)} · Ж {fmt1(x.f)} · У {fmt1(x.c)}
-                {x.piece ? ` · 1 шт = ${fmtInt(x.piece)} г` : ''}
+                {x.piece ? ` · 1 ${x.pieceName ?? 'шт'} = ${fmtInt(x.piece)} г` : ''}
               </span>
             </span>
             <button className="icon-btn ghost" aria-label={`Изменить ${x.name}`} onClick={() => startEdit(x)}>

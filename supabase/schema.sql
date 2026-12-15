@@ -42,6 +42,8 @@ create table if not exists public.custom_foods (
   deleted_at        bigint,
   server_updated_at timestamptz not null default now()
 );
+-- штрих-код (добавлен позже; строка безопасна для уже существующей таблицы)
+alter table public.custom_foods add column if not exists barcode text;
 create index if not exists custom_foods_user_sync on public.custom_foods (user_id, server_updated_at);
 
 -- ---------- Цели (одна строка на человека) ----------

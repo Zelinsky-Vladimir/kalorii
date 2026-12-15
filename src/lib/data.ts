@@ -9,7 +9,7 @@ import { buildIndex } from './search';
 const BASE: Food[] = baseFoods as Food[];
 
 export function customToFood(c: CustomFood): Food {
-  return { id: c.id, name: c.name, kcal: c.kcal, p: c.p, f: c.f, c: c.c, piece: c.piece, pieceName: c.pieceName, custom: true };
+  return { id: c.id, name: c.name, kcal: c.kcal, p: c.p, f: c.f, c: c.c, piece: c.piece, pieceName: c.pieceName, custom: true, barcode: c.barcode };
 }
 
 /** Свои продукты (без удалённых) */

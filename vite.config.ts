@@ -31,7 +31,9 @@ export default defineConfig(({ mode }) => {
           ],
         },
         workbox: {
-          globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
+          // wasm — распознавание штрих-кодов (zxing), чтобы сканер работал без интернета
+          globPatterns: ['**/*.{js,css,html,svg,png,webmanifest,wasm}'],
+          maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
           globIgnores: ['desktop-auth.html'],
           // страница возврата для приложения Windows всегда берётся с сервера, а не из кэша
           navigateFallbackDenylist: [/^\/desktop-auth/],

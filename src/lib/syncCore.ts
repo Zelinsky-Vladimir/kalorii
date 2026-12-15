@@ -33,6 +33,7 @@ export interface RemoteCustomFood {
   c: number;
   piece: number | null;
   piece_name: string | null;
+  barcode: string | null;
   updated_at: number;
   deleted_at: number | null;
   server_updated_at?: string;
@@ -99,6 +100,7 @@ export const foodToRemote = (x: CustomFood): RemoteCustomFood => ({
   c: x.c,
   piece: x.piece ?? null,
   piece_name: x.pieceName ?? null,
+  barcode: x.barcode || null,
   updated_at: x.updated_at,
   deleted_at: x.deleted_at,
 });
@@ -112,6 +114,7 @@ export const foodFromRemote = (r: RemoteCustomFood): CustomFood => ({
   c: num(r.c),
   piece: optNum(r.piece),
   pieceName: optStr(r.piece_name),
+  barcode: optStr(r.barcode),
   updated_at: num(r.updated_at),
   deleted_at: r.deleted_at == null ? null : num(r.deleted_at),
   dirty: 0,
