@@ -147,7 +147,7 @@ export function EntryList({ entries, onEdit, desktop }: { entries: Entry[]; onEd
       <div className="list">
         {entries.length === 0 && (
           <div className="empty">
-            Пока пусто. {desktop ? 'Найдите продукт справа.' : 'Нажмите «Добавить продукт» внизу.'}
+            Пока пусто. {desktop ? 'Найдите продукт слева.' : 'Нажмите «Добавить продукт» внизу.'}
           </div>
         )}
         {entries.map((e) => {

@@ -249,9 +249,6 @@ export default function App() {
               </div>
               <DayOverview entries={entries} goals={goals} />
             </aside>
-            <section className="d-entries" aria-label="Записи за день">
-              <EntryList entries={entries} onEdit={setEditing} desktop />
-            </section>
             <section className="d-add" aria-label="Добавить продукт">
               <div className="d-col-head">
                 <h2 className="display">Добавить</h2>
@@ -266,6 +263,9 @@ export default function App() {
                 onCreateCustom={createCustom}
                 onScan={() => setScanOpen(true)}
               />
+            </section>
+            <section className="d-entries" aria-label="Записи за день">
+              <EntryList entries={entries} onEdit={setEditing} desktop />
             </section>
           </main>
         ) : tab === 'login' ? (

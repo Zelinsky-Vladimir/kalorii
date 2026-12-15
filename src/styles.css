@@ -203,10 +203,12 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 .set-card { margin-top: 14px; }
 
 /* ---------- компьютер ---------- */
-/* Три колонки: итоги дня · записи · добавление. Уже 1320 px итоги встают полосой сверху, ниже две колонки. */
+/* Три колонки: итоги дня · добавление · записи. Колонки тянутся на всю ширину окна (до 2240 px, шире — по центру).
+   Уже 1320 px итоги встают полосой сверху, ниже две колонки: добавление и записи. */
+:root { --d-pad: clamp(28px, 2.6vw, 64px); --d-max: 2240px; }
 .d-app { min-height: 100vh; }
 .d-top { background: var(--s1); border-bottom: 1px solid var(--dock-line); }
-.d-top-in { max-width: 1760px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; min-height: 64px; padding: 8px 40px; }
+.d-top-in { max-width: var(--d-max); margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; min-height: 64px; padding: 8px var(--d-pad); }
 .d-brand { display: flex; align-items: center; gap: 10px; font-size: 20px; }
 .d-nav { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--bg); }
 .d-nav button { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border: 0; border-radius: 10px; background: transparent; font-size: 14px; font-weight: 500; color: var(--muted); }
@@ -219,10 +221,10 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 .d-login { height: 36px; padding: 0 14px; border: 1px solid var(--line2); border-radius: 10px; background: var(--s1); font-size: 14px; font-weight: 600; }
 
 .d-diary {
-  max-width: 1760px; margin: 0 auto; padding: 28px 40px 60px;
+  max-width: var(--d-max); margin: 0 auto; padding: 28px var(--d-pad) 60px;
   display: grid; gap: 24px; align-items: start;
-  grid-template-columns: clamp(280px, 19vw, 340px) minmax(0, 1fr) clamp(360px, 25vw, 440px);
-  grid-template-areas: 'day entries add';
+  grid-template-columns: clamp(280px, 18vw, 380px) minmax(360px, 1fr) minmax(0, 1.2fr);
+  grid-template-areas: 'day add entries';
 }
 .d-day { grid-area: day; display: flex; flex-direction: column; gap: 16px; position: sticky; top: 16px; }
 .d-entries { grid-area: entries; min-width: 0; }
@@ -230,7 +232,10 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 .d-add > .list { overflow-y: auto; min-height: 0; }
 .d-add .section-head { margin: 8px 4px 0; }
 /* в узкой колонке: количество и «Добавить» в одной строке, калории и БЖУ под ними */
-.d-add .inline-add > span:nth-child(2) { order: 3; flex-basis: 100%; }
+.d-add { container-type: inline-size; }
+@container (max-width: 480px) {
+  .inline-add > span:nth-child(2) { order: 3; flex-basis: 100%; }
+}
 .d-add .section-head h2 { font-size: 14px; color: var(--muted); }
 .d-col-head, .d-entries .section-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 64px; margin: 0; padding: 0 4px; }
 .d-col-head h2, .d-entries .section-head h2 { font-family: Manrope, Inter, -apple-system, 'Segoe UI', sans-serif; font-size: 22px; font-weight: 800; letter-spacing: -0.4px; }
@@ -255,8 +260,7 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 .d-macro-top b { font-size: 17px; }
 
 @media (max-width: 1319px) {
-  .d-top-in { padding: 8px 28px; }
-  .d-diary { padding: 24px 28px 60px; grid-template-columns: minmax(0, 1fr) clamp(320px, 34vw, 400px); grid-template-areas: 'day day' 'entries add'; }
+  .d-diary { padding-top: 24px; grid-template-columns: minmax(320px, 1fr) minmax(0, 1.2fr); grid-template-areas: 'day day' 'add entries'; }
   .d-add { position: static; max-height: none; }
   .d-day { position: static; display: grid; grid-template-columns: 260px minmax(0, 1fr); align-items: stretch; }
   .d-overview { flex-direction: row; align-items: center; gap: 24px; padding: 16px 22px; }
