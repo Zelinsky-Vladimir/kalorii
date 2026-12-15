@@ -1,10 +1,12 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { DESKTOP_AUTH_PAGE, desktop } from './desktop';
+import { cleanEnv, parseAuthLink } from './authLink';
 
-const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-const key = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? import.meta.env.VITE_SUPABASE_ANON_KEY) as
-  | string
-  | undefined;
+// cleanEnv: в сборке для Windows ключи приходили с невидимым BOM в начале, и вход ломался
+const url = cleanEnv(import.meta.env.VITE_SUPABASE_URL as string | undefined);
+const key = cleanEnv(
+  (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? import.meta.env.VITE_SUPABASE_ANON_KEY) as string | undefined,
+);
 
 /** null, если ключи Supabase не заданы: тогда приложение просто работает без синхронизации */
 export const supabase: SupabaseClient | null =
@@ -49,12 +51,10 @@ export async function signInWithGoogle(): Promise<'redirect' | 'external'> {
 /** Код входа, пришедший в приложение для Windows ссылкой kalorii://auth?code=… */
 export async function finishDesktopSignIn(link: string): Promise<void> {
   if (!supabase) return;
-  const params = new URL(link).searchParams;
-  const err = params.get('error_description') ?? params.get('error');
-  if (err) throw new Error(err);
-  const code = params.get('code');
-  if (!code) return;
-  const { error } = await supabase.auth.exchangeCodeForSession(code);
+  const parsed = parseAuthLink(link);
+  if (!parsed) return;
+  if ('error' in parsed) throw new Error(parsed.error);
+  const { error } = await supabase.auth.exchangeCodeForSession(parsed.code);
   if (error) throw error;
 }
 

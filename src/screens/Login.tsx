@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { signInWithGoogle } from '../lib/supabase';
 import { Logo } from '../components/ui';
 import { desktop } from '../lib/desktop';
@@ -15,15 +15,27 @@ function GoogleIcon() {
 }
 
 const ruError = (m: string) => {
-  if (/fetch|network/i.test(m)) return 'Нет связи с сервером. Проверьте интернет.';
+  if (/[а-яё]/i.test(m)) return m; // уже по-русски
   if (/access_denied|denied/i.test(m)) return 'Вход отменён.';
-  return m;
+  if (/verifier|flow state|expired|invalid.*(code|grant)/i.test(m))
+    return 'Не удалось завершить вход: ссылка из браузера устарела. Нажмите «Войти через Google» ещё раз.';
+  if (/failed to fetch|network|load failed/i.test(m)) return 'Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.';
+  return 'Не удалось войти: ' + m;
 };
 
 export function Login({ onSkip, error: initialError }: { onSkip: () => void; error?: string }) {
   const [busy, setBusy] = useState(false);
   const [inBrowser, setInBrowser] = useState(false);
   const [error, setError] = useState(initialError ? ruError(initialError) : '');
+
+  // в приложении для Windows вход завершается позже, когда браузер вернёт ссылку kalorii://auth —
+  // ошибку оттуда тоже показываем, а не оставляем подсказку «Вход открыт в браузере»
+  useEffect(() => {
+    if (!initialError) return;
+    setError(ruError(initialError));
+    setInBrowser(false);
+    setBusy(false);
+  }, [initialError]);
 
   const google = async () => {
     setBusy(true);

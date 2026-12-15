@@ -295,10 +295,14 @@ export async function startSync(): Promise<void> {
 
   // приложение для Windows: код входа приходит из браузера ссылкой kalorii://auth?code=…
   if (desktop) {
-    const finish = (link: string) =>
-      finishDesktopSignIn(link).catch((e) =>
-        setStatus({ error: (e as Error).message || 'Не удалось войти', state: status.user ? status.state : 'signed-out' }),
-      );
+    const finish = (link: string) => {
+      // сбрасываем прошлую ошибку, чтобы экран входа заметил новую, даже если текст тот же
+      setStatus({ error: undefined });
+      return finishDesktopSignIn(link).catch((e) => {
+        console.error('desktop sign-in failed', e);
+        setStatus({ error: (e as Error).message || 'Не удалось войти', state: status.user ? status.state : 'signed-out' });
+      });
+    };
     desktop.onAuthCallback(finish);
     desktop.takePendingAuth().then((links) => links.forEach(finish));
   }
