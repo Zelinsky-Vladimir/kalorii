@@ -8,6 +8,12 @@ export interface DesktopBridge {
   version(): Promise<string>;
   /** цвет фона окна при следующем запуске, чтобы не мигало */
   setTheme?(theme: 'light' | 'dark'): void;
+  /** Обновление скачано в фоне (в старых версиях приложения этих методов нет) */
+  onUpdateReady?(cb: (info: { version: string }) => void): () => void;
+  /** версия скачанного обновления или null */
+  getUpdateState?(): Promise<string | null>;
+  /** перезапустить приложение с новой версией */
+  installUpdate?(): Promise<void>;
 }
 
 export const desktop: DesktopBridge | undefined = (globalThis as { kalorii?: DesktopBridge }).kalorii;

@@ -17,4 +17,14 @@ contextBridge.exposeInMainWorld('kalorii', {
   setToday: (eaten, goal) => ipcRenderer.send('today', { eaten, goal }),
   version: () => ipcRenderer.invoke('version'),
   setTheme: (theme) => ipcRenderer.send('theme', theme),
+  /** обновление скачано и ждёт установки: { version } */
+  onUpdateReady: (cb) => {
+    const listener = (_e, info) => cb(info);
+    ipcRenderer.on('update-ready', listener);
+    return () => ipcRenderer.removeListener('update-ready', listener);
+  },
+  /** версия скачанного обновления или null */
+  getUpdateState: () => ipcRenderer.invoke('update-state'),
+  /** перезапустить приложение и установить скачанное обновление */
+  installUpdate: () => ipcRenderer.invoke('install-update'),
 });

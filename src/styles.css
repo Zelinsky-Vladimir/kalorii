@@ -219,6 +219,14 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 .d-sync { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--muted); }
 .d-sync-text { display: inline-flex; align-items: center; gap: 8px; }
 .d-login { height: 36px; padding: 0 14px; border: 1px solid var(--line2); border-radius: 10px; background: var(--s1); font-size: 14px; font-weight: 600; }
+.d-update { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--acc); color: var(--on-acc); font-size: 14px; font-weight: 700; white-space: nowrap; }
+.d-update:hover { filter: brightness(1.05); }
+.d-update:disabled { opacity: 0.6; cursor: default; }
+.d-sync { flex-wrap: wrap; justify-content: flex-end; }
+/* окно поуже: рядом с кнопкой обновления текст синхронизации не помещается */
+@media (max-width: 1180px) { .d-sync:has(.d-update) .d-sync-text { display: none; } }
+.m-update { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 44px; margin-top: 10px; border: 0; border-radius: 14px; background: var(--acc); color: var(--on-acc); font-size: 15px; font-weight: 700; }
+.m-update:disabled { opacity: 0.6; }
 
 .d-diary {
   max-width: var(--d-max); margin: 0 auto; padding: 28px var(--d-pad) 60px;

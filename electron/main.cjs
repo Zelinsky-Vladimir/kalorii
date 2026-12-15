@@ -5,7 +5,13 @@
  * - Вход через Google идёт в обычном браузере (Google не пускает во встроенные окна), а код входа
  *   возвращается в приложение по ссылке kalorii://auth?code=…
  * - Иконка в трее: сколько съедено сегодня; закрытие окна прячет его в трей.
- * - Автообновление: новые версии берутся из GitHub Releases и ставятся сами.
+ * - Автообновление: новые версии берутся из GitHub Releases. Скачанное обновление ставится
+ *   по кнопке «Обновить» в окне, само — когда окно свёрнуто в трей, или при выходе.
+ *
+ * Проверка без установки (npm run build:desktop, затем запуск из исходников):
+ *   KCALM_DEV_USER_DATA=<папка> npx electron .
+ * — отдельная папка данных, не трогает установленное приложение и ссылки kalorii://,
+ *   а через несколько секунд «скачивается» ненастоящее обновление (перезапуск вместо установки).
  */
 const { app, BrowserWindow, Tray, Menu, Notification, shell, ipcMain, protocol, net } = require('electron');
 const fs = require('node:fs');
@@ -20,7 +26,9 @@ const ASSETS = path.join(__dirname, 'assets');
 const START_URL = 'app://kalorii/';
 // Данные приложения (дневник, вход, настройки) всегда в %APPDATA%\kalorii — как до переименования в Kcalm.
 // Иначе Electron взял бы папку по новому названию, и после обновления всё бы «пропало».
-app.setPath('userData', path.join(app.getPath('appData'), 'kalorii'));
+// Только при запуске из исходников можно указать отдельную папку для проверки (см. выше).
+const DEV_TEST_DIR = !app.isPackaged ? process.env.KCALM_DEV_USER_DATA : undefined;
+app.setPath('userData', DEV_TEST_DIR || path.join(app.getPath('appData'), 'kalorii'));
 
 const STATE_FILE = () => path.join(app.getPath('userData'), 'desktop-state.json');
 
@@ -67,7 +75,9 @@ if (!app.requestSingleInstanceLock()) {
   app.whenReady().then(start);
 }
 
-if (process.defaultApp) {
+if (DEV_TEST_DIR) {
+  // проверочный запуск: ссылки kalorii:// остаются за установленным приложением
+} else if (process.defaultApp) {
   // запуск из исходников (npm run desktop)
   app.setAsDefaultProtocolClient(DEEP_LINK, process.execPath, [path.resolve(process.argv[1])]);
 } else {
@@ -180,30 +190,50 @@ function updateTray() {
 
 /* ---------------- автообновление ---------------- */
 
-function installUpdate({ silent = false } = {}) {
+/**
+ * Перезапуск с установкой скачанного обновления.
+ * silent — установщик без окон; hidden — после перезапуска окно остаётся в трее
+ * (так, когда обновление ставится само из трея; по кнопке «Обновить» окно откроется снова).
+ */
+function installUpdate({ silent = false, hidden = silent } = {}) {
   quitting = true;
-  // после установки приложение запустится снова; если окно было скрыто, оно останется в трее
-  writeState({ startHidden: silent });
+  writeState({ startHidden: hidden });
+  if (DEV_TEST_DIR) {
+    // проверочный запуск: устанавливать нечего, просто перезапускаемся
+    app.relaunch();
+    app.exit(0);
+    return;
+  }
   autoUpdater.quitAndInstall(silent, true);
 }
 
+/** Обновление скачано: сообщаем окну (там появится кнопка «Обновить») и трею */
+function onUpdateDownloaded(version) {
+  updateReady = version;
+  updateTray();
+  if (win && !win.isVisible()) {
+    // окно в трее — обновляемся сразу и незаметно
+    installUpdate({ silent: true });
+    return;
+  }
+  win?.webContents.send('update-ready', { version });
+  new Notification({
+    title: 'Kcalm: обновление готово',
+    body: `Версия ${version} скачана. Нажмите «Обновить» в окне приложения — или она установится, когда вы свернёте окно в трей.`,
+  }).show();
+}
+
 function setupUpdates() {
+  if (DEV_TEST_DIR) {
+    // проверочный запуск: «скачиваем» ненастоящее обновление, если окно открыто
+    // (из трея оно поставилось бы и перезапустилось снова — по кругу)
+    setTimeout(() => win?.isVisible() && onUpdateDownloaded(`${app.getVersion()}-test`), 4000);
+    return;
+  }
   if (!app.isPackaged) return;
   autoUpdater.autoDownload = true;
   autoUpdater.autoInstallOnAppQuit = true;
-  autoUpdater.on('update-downloaded', (info) => {
-    updateReady = info.version;
-    updateTray();
-    if (win && !win.isVisible()) {
-      // окно в трее — обновляемся сразу и незаметно
-      installUpdate({ silent: true });
-      return;
-    }
-    new Notification({
-      title: 'Kcalm: обновление готово',
-      body: `Версия ${info.version} установится, когда вы свернёте окно в трей или выйдете из приложения.`,
-    }).show();
-  });
+  autoUpdater.on('update-downloaded', (info) => onUpdateDownloaded(info.version));
   autoUpdater.on('error', (err) => console.error('update error', err?.message ?? err));
   const check = () => autoUpdater.checkForUpdates().catch(() => {});
   check();
@@ -236,6 +266,12 @@ function start() {
     }
   });
   ipcMain.handle('version', () => app.getVersion());
+  // скачанное обновление: версия или null (окно могло загрузиться позже, чем пришло обновление)
+  ipcMain.handle('update-state', () => updateReady);
+  // кнопка «Обновить» в окне: ставим без окон установщика, после перезапуска окно открыто
+  ipcMain.handle('install-update', () => {
+    if (updateReady) installUpdate({ silent: true, hidden: false });
+  });
   ipcMain.on('theme', (_e, theme) => {
     if (theme !== 'light' && theme !== 'dark') return;
     if (readState().theme !== theme) writeState({ theme });
