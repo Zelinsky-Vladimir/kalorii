@@ -25,7 +25,8 @@ export function barcodeVariants(code: string): string[] {
   return n.length === 13 && n.startsWith('0') ? [n, n.slice(1)] : [n];
 }
 
-export const OFF_FIELDS = 'product_name,product_name_ru,product_name_uk,brands,quantity,product_quantity,nutriments';
+export const OFF_FIELDS =
+  'product_name,product_name_ru,product_name_uk,brands,quantity,product_quantity,serving_quantity,nutriments';
 
 export function offProductUrl(code: string): string {
   return `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}?fields=${OFF_FIELDS}`;
@@ -38,38 +39,46 @@ export interface ProductData {
   p?: number;
   f?: number;
   c?: number;
-  /** вес упаковки, г */
+  /** вес порции или упаковки, г */
   piece?: number;
+  /** «порция» или «уп.» */
+  pieceName?: string;
 }
 
 export type OffResult =
-  | { status: 'found'; product: Required<Pick<ProductData, 'name' | 'kcal' | 'p' | 'f' | 'c'>> & Pick<ProductData, 'piece'> }
+  | { status: 'found'; product: Required<Pick<ProductData, 'name' | 'kcal' | 'p' | 'f' | 'c'>> & Pick<ProductData, 'piece' | 'pieceName'> }
   | { status: 'incomplete'; product: ProductData }
   | { status: 'not_found' };
 
-const toNum = (x: unknown): number | undefined => {
+export const toNum = (x: unknown): number | undefined => {
   const n = typeof x === 'string' ? parseFloat(x.replace(',', '.')) : typeof x === 'number' ? x : NaN;
   return Number.isFinite(n) && n >= 0 ? n : undefined;
 };
 const r1 = (n: number) => Math.round(n * 10) / 10;
-const clean = (s: unknown) => (typeof s === 'string' ? s.replace(/\s+/g, ' ').trim() : '');
+export const clean = (s: unknown) => (typeof s === 'string' ? s.replace(/\s+/g, ' ').trim() : '');
+
+/** Первый бренд: «Бренд, Другой» или ['xx:Бренд'] (так отдаёт поиск Open Food Facts) → «Бренд» */
+export function firstBrand(brands: unknown): string {
+  const first = Array.isArray(brands) ? brands[0] : String(brands ?? '').split(',')[0];
+  return clean(String(first ?? '').replace(/^[a-z]{2}:/, ''));
+}
+
+/** «Название (Бренд)»; бренд не дублируется, если он уже есть в названии */
+export function nameWithBrand(name: string, brand: string): string {
+  if (!brand || name.toLowerCase().includes(brand.toLowerCase())) return name;
+  return `${name} (${brand})`;
+}
 
 /** Название: русское, если есть, иначе основное; бренд в скобках: «Название (Бренд)» */
 function productName(p: Record<string, unknown>): string | undefined {
   const name = clean(p.product_name_ru) || clean(p.product_name) || clean(p.product_name_uk);
   if (!name) return undefined;
-  const brand = clean(String(p.brands ?? '').split(',')[0]);
-  if (!brand || name.toLowerCase().includes(brand.toLowerCase())) return name;
-  return `${name} (${brand})`;
+  return nameWithBrand(name, firstBrand(p.brands));
 }
 
-/** Разобрать ответ https://world.openfoodfacts.org/api/v2/product/{code} */
-export function parseOffResponse(json: unknown): OffResult {
-  const body = (json ?? {}) as { status?: unknown; product?: Record<string, unknown> };
-  if (Number(body.status) !== 1 || !body.product || typeof body.product !== 'object') return { status: 'not_found' };
-  const p = body.product;
-  const n = (p.nutriments ?? {}) as Record<string, unknown>;
-
+/** Калории и БЖУ на 100 г: кДж переводятся в ккал, а без калорий они считаются по БЖУ */
+export function parseNutriments(nutriments: unknown): Pick<ProductData, 'kcal' | 'p' | 'f' | 'c'> {
+  const n = (nutriments ?? {}) as Record<string, unknown>;
   const prot = toNum(n.proteins_100g);
   const fat = toNum(n.fat_100g);
   const carb = toNum(n.carbohydrates_100g);
@@ -79,22 +88,49 @@ export function parseOffResponse(json: unknown): OffResult {
     if (kj != null) kcal = kj / 4.184;
   }
   if (kcal == null && prot != null && fat != null && carb != null) kcal = prot * 4 + fat * 9 + carb * 4;
-
-  const qty = toNum(p.product_quantity);
-  const product: ProductData = {
-    name: productName(p),
+  return {
     kcal: kcal != null ? Math.round(kcal) : undefined,
     p: prot != null ? r1(prot) : undefined,
     f: fat != null ? r1(fat) : undefined,
     c: carb != null ? r1(carb) : undefined,
-    piece: qty && qty > 0 && qty <= 10000 ? Math.round(qty) : undefined,
   };
+}
 
-  if (product.name && product.kcal && prot != null && fat != null && carb != null) {
-    return {
-      status: 'found',
-      product: { name: product.name, kcal: product.kcal, p: r1(prot), f: r1(fat), c: r1(carb), piece: product.piece },
-    };
+/** Есть всё, чтобы считать: калории и все три БЖУ (белки и жиры могут быть нулём, калории — нет) */
+export function hasNutrition(x: Pick<ProductData, 'kcal' | 'p' | 'f' | 'c'>): x is Required<Pick<ProductData, 'kcal' | 'p' | 'f' | 'c'>> {
+  return !!x.kcal && x.p != null && x.f != null && x.c != null;
+}
+
+/** Вес упаковки, г (если указан и правдоподобен) */
+export function packageGrams(p: Record<string, unknown>): number | undefined {
+  const qty = toNum(p.product_quantity);
+  return qty && qty > 0 && qty <= 10000 ? Math.round(qty) : undefined;
+}
+
+/**
+ * «Штука» для продукта из Open Food Facts: порция, если она известна и заметно меньше упаковки
+ * (банка протеина 1 кг — порция 30 г), иначе вся упаковка (батончик 50 г).
+ */
+export function pickPiece(p: Record<string, unknown>): Pick<ProductData, 'piece' | 'pieceName'> {
+  const pack = packageGrams(p);
+  const sq = toNum(p.serving_quantity);
+  const serving = sq && sq >= 1 && sq <= 1000 ? Math.round(sq) : undefined;
+  if (serving && (!pack || pack >= serving * 1.5)) return { piece: serving, pieceName: 'порция' };
+  if (pack) return { piece: pack, pieceName: 'уп.' };
+  return {};
+}
+
+/** Разобрать ответ https://world.openfoodfacts.org/api/v2/product/{code} */
+export function parseOffResponse(json: unknown): OffResult {
+  const body = (json ?? {}) as { status?: unknown; product?: Record<string, unknown> };
+  if (Number(body.status) !== 1 || !body.product || typeof body.product !== 'object') return { status: 'not_found' };
+  const p = body.product;
+  const nutr = parseNutriments(p.nutriments);
+  const { piece, pieceName } = pickPiece(p);
+  const product: ProductData = { name: productName(p), ...nutr, piece, pieceName };
+
+  if (product.name && hasNutrition(nutr)) {
+    return { status: 'found', product: { name: product.name, ...nutr, piece, pieceName } };
   }
   return { status: 'incomplete', product };
 }

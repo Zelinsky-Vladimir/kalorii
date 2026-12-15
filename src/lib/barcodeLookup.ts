@@ -1,5 +1,5 @@
 import type { CustomFood } from '../types';
-import { barcodeVariants, offProductUrl, parseOffResponse, type ProductData } from './barcode';
+import { barcodeVariants, normalizeBarcode, offProductUrl, parseOffResponse, type ProductData } from './barcode';
 import { saveCustomFood } from './data';
 import { db } from './db';
 
@@ -14,6 +14,8 @@ export type LookupResult =
 /** Свой продукт с этим штрих-кодом (без удалённых); работает без интернета */
 export async function findCustomByBarcode(code: string): Promise<CustomFood | undefined> {
   const variants = barcodeVariants(code);
+  // в Open Food Facts бывают и внутренние коды нестандартной длины — их ищем как есть
+  if (!variants.length && /^\d+$/.test(code)) variants.push(code);
   if (!variants.length) return undefined;
   const rows = await db.customFoods.where('barcode').anyOf(variants).toArray();
   return rows.filter((r) => r.deleted_at == null).sort((a, b) => b.updated_at - a.updated_at)[0];
@@ -42,19 +44,32 @@ export async function lookupBarcode(code: string): Promise<LookupResult> {
   }
 
   const r = parseOffResponse(json);
-  if (r.status === 'found') {
-    const { name, kcal, p, f, c, piece } = r.product;
-    const food = await saveCustomFood({
-      name,
-      kcal,
-      p,
-      f,
-      c,
-      piece,
-      pieceName: piece ? 'уп.' : undefined,
-      barcode: code,
-    });
-    return { kind: 'saved', food };
-  }
+  if (r.status === 'found') return { kind: 'saved', food: await saveOffProduct(code, r.product) };
   return { kind: 'missing', code, partial: r.status === 'incomplete' ? r.product : {}, offline: false };
+}
+
+export interface OffProductToSave {
+  name: string;
+  kcal: number;
+  p: number;
+  f: number;
+  c: number;
+  piece?: number;
+  pieceName?: string;
+}
+
+/**
+ * Сохранить продукт из Open Food Facts в «Мои продукты» со штрих-кодом.
+ * Если продукт с этим кодом уже есть — возвращается он (без дублей).
+ * Используется и сканером, и поиском «В мире».
+ */
+export async function saveOffProduct(code: string, product: OffProductToSave): Promise<CustomFood> {
+  const digits = code.replace(/\D/g, '');
+  const barcode = normalizeBarcode(digits) ?? (digits || undefined);
+  if (barcode) {
+    const existing = await findCustomByBarcode(barcode);
+    if (existing) return existing;
+  }
+  const { name, kcal, p, f, c, piece, pieceName } = product;
+  return saveCustomFood({ name, kcal, p, f, c, piece, pieceName: piece ? (pieceName ?? 'уп.') : undefined, barcode });
 }

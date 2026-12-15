@@ -41,7 +41,7 @@ test('найден, все данные есть: русское названи�
   const r = parseOffResponse(base);
   assert.deepEqual(r, {
     status: 'found',
-    product: { name: 'Йогурт питьевой клубничный (Бренд)', kcal: 78, p: 2.9, f: 2.5, c: 11.2, piece: 270 },
+    product: { name: 'Йогурт питьевой клубничный (Бренд)', kcal: 78, p: 2.9, f: 2.5, c: 11.2, piece: 270, pieceName: 'уп.' },
   });
 });
 
@@ -77,7 +77,7 @@ test('нет калорий, но есть БЖУ: считаем по БЖУ', 
 
 test('не хватает БЖУ: неполные данные (откроем форму с тем, что есть)', () => {
   const r = parseOffResponse({ status: 1, product: { product_name: 'Сок', product_quantity: 1000, nutriments: { 'energy-kcal_100g': 45 } } });
-  assert.deepEqual(r, { status: 'incomplete', product: { name: 'Сок', kcal: 45, p: undefined, f: undefined, c: undefined, piece: 1000 } });
+  assert.deepEqual(r, { status: 'incomplete', product: { name: 'Сок', kcal: 45, p: undefined, f: undefined, c: undefined, piece: 1000, pieceName: 'уп.' } });
 });
 
 test('нет названия: неполные данные', () => {
@@ -89,4 +89,19 @@ test('не найден', () => {
   assert.deepEqual(parseOffResponse({ status: 0, status_verbose: 'product not found' }), { status: 'not_found' });
   assert.deepEqual(parseOffResponse(null), { status: 'not_found' });
   assert.deepEqual(parseOffResponse('oops'), { status: 'not_found' });
+});
+
+test('порция заметно меньше упаковки: «штука» — порция', () => {
+  const r = parseOffResponse({
+    status: 1,
+    product: { ...base.product, product_quantity: 1000, serving_quantity: '30', nutriments: base.product.nutriments },
+  });
+  assert.equal(r.status, 'found');
+  if (r.status === 'found') {
+    assert.equal(r.product.piece, 30);
+    assert.equal(r.product.pieceName, 'порция');
+  }
+  // порция = вся упаковка (батончик): «уп.»
+  const bar = parseOffResponse({ status: 1, product: { ...base.product, product_quantity: 50, serving_quantity: 50 } });
+  assert.ok(bar.status === 'found' && bar.product.piece === 50 && bar.product.pieceName === 'уп.');
 });

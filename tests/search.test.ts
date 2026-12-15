@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildIndex, search, stemRu } from '../src/lib/search.ts';
+import { buildIndex, distanceWithin, fromEnglishLayout, search, stemRu } from '../src/lib/search.ts';
 import type { Food } from '../src/types.ts';
 
 const f = (id: string, name: string, aliases?: string[]): Food => ({ id, name, kcal: 100, p: 1, f: 1, c: 1, aliases });
@@ -62,4 +62,27 @@ test('опечатка в длинном слове', () => {
 test('нерелевантное не находится', () => {
   assert.deepEqual(ids('банан'), []);
   assert.ok(!ids('сыр').includes('egg'));
+});
+
+test('опечатки: замена, пропуск, перестановка букв', () => {
+  assert.equal(ids('гречкп')[0], 'buckwheat');
+  assert.ok(ids('тварог').includes('cottage'));
+  assert.ok(ids('картофль').includes('potato'));
+  assert.ok(ids('лсоось').includes('salmon'), 'перестановка');
+  assert.ok(ids('тваро').includes('cottage'), 'опечатка в начале набираемого слова');
+  assert.equal(distanceWithin('сникерс', 'сникрес', 2), 1);
+  assert.equal(distanceWithin('abc', 'xyz', 1), 2);
+});
+
+test('английская раскладка', () => {
+  assert.equal(fromEnglishLayout('uhtxrf'), 'гречка');
+  assert.equal(fromEnglishLayout('гречка'), null);
+  assert.equal(ids('uhtxrf')[0], 'buckwheat');
+});
+
+test('привычные продукты выше', () => {
+  const plain = ids('яйцо');
+  assert.equal(plain[0], 'egg');
+  const usage = new Map([['egg-q', 6]]);
+  assert.equal(search(index, 'яйцо', 30, usage)[0].id, 'egg-q');
 });

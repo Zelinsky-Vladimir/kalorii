@@ -50,7 +50,8 @@ export function amountLabel(e: Pick<Entry, 'unit' | 'pieces' | 'pieceName' | 'gr
   return g;
 }
 
-/** Количество по умолчанию для продукта */
+/** Количество по умолчанию для продукта: 1 штука, но большую упаковку (банку, пачку) — 100 г */
 export function defaultQuantity(food: Food): Quantity {
-  return food.piece ? { unit: 'piece', value: 1 } : { unit: 'g', value: 100 };
+  const bigPack = food.pieceName === 'уп.' && (food.piece ?? 0) > 300;
+  return food.piece && !bigPack ? { unit: 'piece', value: 1 } : { unit: 'g', value: 100 };
 }

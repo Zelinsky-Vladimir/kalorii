@@ -1,8 +1,13 @@
-import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import type { Food, Quantity } from '../types';
-import type { RecentItem } from '../lib/data';
+import { customToFood, useFoodUsage, type RecentItem } from '../lib/data';
 import { defaultQuantity, fmt1, fmtInt, fmtKcal, forGrams, gramsOf, parseNum } from '../lib/nutrition';
 import { search, type IndexedFood } from '../lib/search';
+import { normalizeBarcode } from '../lib/barcode';
+import { saveOffProduct } from '../lib/barcodeLookup';
+import type { OnlineFood } from '../lib/offSearch';
+import { offSource, useOnlineSearch } from '../lib/onlineSearch';
+import { amountText, fallbackHint, parseQuantityQuery, quantityFor, type ParsedAmount } from '../lib/quantityQuery';
 import { Highlight, Icon } from './ui';
 
 interface Props {
@@ -10,8 +15,8 @@ interface Props {
   recent: RecentItem[];
   desktop: boolean;
   inputRef: RefObject<HTMLInputElement | null>;
-  /** телефон: открыть шторку с количеством */
-  onPick: (food: Food, q: Quantity) => void;
+  /** телефон: открыть шторку с количеством (note — пояснение в шторке) */
+  onPick: (food: Food, q: Quantity, note?: string) => void;
   /** сразу добавить в дневник */
   onAdd: (food: Food, q: Quantity) => void;
   onCreateCustom: (name: string) => void;
@@ -21,13 +26,48 @@ interface Props {
 }
 
 interface Item {
+  key: string;
   food: Food;
   q: Quantity;
+  /** просили штуки, а веса штуки нет — считаем в граммах */
+  fallback: boolean;
+  /** найдено в интернете, ещё не сохранено */
+  online?: OnlineFood;
 }
+
+const NOTE_SAVED = 'Сохранили в «Мои продукты» — в следующий раз найдётся сразу, даже без интернета';
+/** сколько продуктов из интернета показать сразу */
+const ONLINE_FIRST = 8;
 
 function qtyText(food: Food, q: Quantity) {
   const g = gramsOf(q, food.piece);
   return q.unit === 'piece' ? `${fmt1(q.value)} ${food.pieceName ?? 'шт'} · ${fmtInt(g)} г` : `${fmtInt(g)} г`;
+}
+
+/** Продукт из интернета как обычный продукт (пока не сохранён) */
+function onlineToFood(o: OnlineFood): Food {
+  return { id: o.key, name: o.name, kcal: o.kcal, p: o.p, f: o.f, c: o.c, piece: o.piece, pieceName: o.pieceName, barcode: o.code };
+}
+
+function itemFor(food: Food, amount: ParsedAmount | undefined, last?: Quantity) {
+  if (amount) {
+    const { q, fallback } = quantityFor(food, amount);
+    return { food, q, fallback };
+  }
+  return { food, q: last ?? defaultQuantity(food), fallback: false };
+}
+
+function Macros({ x }: { x: { kcal: number; p: number; f: number; c: number } }) {
+  return (
+    <>
+      <span className="nw">
+        <b style={{ color: 'var(--text)', fontWeight: 600 }}>{fmtKcal(x.kcal)}</b> ккал на 100 г
+      </span>{' '}
+      · <span className="nw"><span style={{ color: 'var(--p)' }}>Б</span> {fmt1(x.p)}</span> ·{' '}
+      <span className="nw"><span style={{ color: 'var(--f)' }}>Ж</span> {fmt1(x.f)}</span> ·{' '}
+      <span className="nw"><span style={{ color: 'var(--c)' }}>У</span> {fmt1(x.c)}</span>
+    </>
+  );
 }
 
 export function SearchPanel({ index, recent, desktop, inputRef, onPick, onAdd, onCreateCustom, onScan, onBack }: Props) {
@@ -38,13 +78,46 @@ export function SearchPanel({ index, recent, desktop, inputRef, onPick, onAdd, o
   const setSel = (f: number | ((i: number) => number)) =>
     setSelState({ query, i: typeof f === 'function' ? f(sel) : f });
   const listRef = useRef<HTMLDivElement>(null);
+  const usage = useFoodUsage();
 
-  const items: Item[] = useMemo(() => {
-    if (!query.trim()) return recent.map((r) => ({ food: r.food, q: r.quantity }));
+  // «whey 30 г» → ищем «whey», количество 30 г
+  const parsed = useMemo(() => parseQuantityQuery(query), [query]);
+  const text = parsed.text;
+  const amount = parsed.amount;
+  const hasQuery = !!query.trim();
+
+  const localItems: Item[] = useMemo(() => {
+    if (!hasQuery) return recent.map((r) => ({ key: r.food.id, food: r.food, q: r.quantity, fallback: false }));
     const last = new Map(recent.map((r) => [r.food.id, r.quantity]));
-    return search(index, query).map((food) => ({ food, q: last.get(food.id) ?? defaultQuantity(food) }));
-  }, [query, index, recent]);
+    return search(index, text, 20, usage).map((food) => ({ key: food.id, ...itemFor(food, amount, last.get(food.id)) }));
+  }, [hasQuery, text, amount, index, recent, usage]);
 
+  // поиск по миру: Open Food Facts
+  const online = useOnlineSearch(hasQuery ? text : '', offSource);
+  const [moreFor, setMoreFor] = useState('');
+  const showMore = moreFor === text;
+  const localCodes = useMemo(
+    () => new Set(index.flatMap((i) => (i.food.barcode ? [normalizeBarcode(i.food.barcode) ?? i.food.barcode] : []))),
+    [index],
+  );
+  const onlineAll = useMemo(() => {
+    if (online.status !== 'done') return [];
+    // то, что уже есть в «Моих продуктах», не повторяем
+    return online.results.filter((o) => !localCodes.has(normalizeBarcode(o.code) ?? o.code));
+  }, [online, localCodes]);
+  // продукты без КБЖУ — только по «Показать ещё», в самом конце
+  const onlineIncomplete = showMore ? onlineAll.filter((o) => !o.complete) : [];
+  const onlineItems: Item[] = useMemo(() => {
+    const complete = onlineAll.filter((o) => o.complete);
+    return (showMore ? complete : complete.slice(0, ONLINE_FIRST)).map((o) => ({
+      key: o.key,
+      online: o,
+      ...itemFor(onlineToFood(o), amount),
+    }));
+  }, [onlineAll, showMore, amount]);
+  const hiddenCount = onlineAll.length - onlineItems.length - onlineIncomplete.length;
+
+  const items = useMemo(() => [...localItems, ...onlineItems], [localItems, onlineItems]);
   const selected = items[Math.min(sel, items.length - 1)];
 
   // Количество, которое человек ввёл для выделенного продукта (только на компьютере).
@@ -59,11 +132,38 @@ export function SearchPanel({ index, recent, desktop, inputRef, onPick, onAdd, o
     listRef.current?.querySelector('.row.selected')?.scrollIntoView({ block: 'nearest' });
   }, [sel]);
 
-  const addSelected = () => {
-    if (!selected) return;
-    onAdd(selected.food, deskQ ?? selected.q);
+  // продукт из интернета сохраняется в «Мои продукты» в момент выбора
+  const [saving, setSaving] = useState<string | null>(null);
+  const resolve = async (it: Item): Promise<Food> => {
+    if (!it.online) return it.food;
+    const o = it.online;
+    setSaving(it.key);
+    try {
+      const saved = await saveOffProduct(o.code, { name: o.name, kcal: o.kcal, p: o.p, f: o.f, c: o.c, piece: o.piece, pieceName: o.pieceName });
+      return customToFood(saved);
+    } finally {
+      setSaving(null);
+    }
+  };
+
+  const pick = async (it: Item) => {
+    if (saving) return;
+    const food = await resolve(it);
+    onPick(food, it.q, it.online ? NOTE_SAVED : undefined);
+  };
+
+  const addSelected = async () => {
+    if (!selected || saving) return;
+    const q = deskQ ?? selected.q;
+    const food = await resolve(selected);
+    onAdd(food, q);
     setQuery('');
     inputRef.current?.focus();
+  };
+
+  const addNow = async (it: Item) => {
+    if (saving) return;
+    onAdd(await resolve(it), it.q);
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
@@ -76,7 +176,7 @@ export function SearchPanel({ index, recent, desktop, inputRef, onPick, onAdd, o
     } else if (e.key === 'Enter') {
       e.preventDefault();
       if (desktop) addSelected();
-      else if (selected) onPick(selected.food, selected.q);
+      else if (selected) pick(selected);
     } else if (e.key === 'Escape') {
       if (query) {
         e.preventDefault();
@@ -85,7 +185,85 @@ export function SearchPanel({ index, recent, desktop, inputRef, onPick, onAdd, o
     }
   };
 
-  const showRecentTitle = !query.trim();
+  const showRecentTitle = !hasQuery;
+
+  const renderRow = (it: Item, i: number) => {
+    const isSel = desktop && it === selected;
+    const kcalNow = forGrams(it.food, gramsOf(it.q, it.food.piece)).kcal;
+    const o = it.online;
+    let sub: ReactNode;
+    if (o) {
+      const meta = [o.brand, o.pack && `уп. ${o.pack}`, o.pieceName === 'порция' && `порция ${fmtInt(o.piece!)} г`].filter(Boolean);
+      sub = (
+        <>
+          {meta.length > 0 && <span className="small muted">{meta.join(' · ')}</span>}
+          <span className="small muted">
+            <Macros x={o} />
+          </span>
+        </>
+      );
+    } else if (showRecentTitle) {
+      sub = <span className="small muted">{`${qtyText(it.food, it.q)} · ${fmtKcal(kcalNow)} ккал`}</span>;
+    } else {
+      sub = (
+        <span className="small muted">
+          {`${fmtKcal(it.food.kcal)} ккал на 100 г${it.food.piece ? ` · 1 ${it.food.pieceName ?? 'шт'} = ${fmtInt(it.food.piece)} г` : ''}`}
+        </span>
+      );
+    }
+    return (
+      <div
+        key={it.key}
+        className={isSel ? 'row selected' : 'row'}
+        style={isSel ? { flexDirection: 'column', alignItems: 'stretch' } : undefined}
+        role="option"
+        aria-selected={isSel}
+        aria-busy={saving === it.key || undefined}
+      >
+        <button
+          className="row-main"
+          tabIndex={desktop ? -1 : 0}
+          style={{ border: 0, background: 'transparent', padding: 0, textAlign: 'left', minHeight: 44 }}
+          onClick={() => (desktop ? setSel(i) : pick(it))}
+          onDoubleClick={() => desktop && addNow(it)}
+        >
+          <span className="row-title">
+            <Highlight text={o ? o.title : it.food.name} query={text} />
+            {it.food.custom && <span className="tiny muted"> · свой</span>}
+          </span>
+          {sub}
+          {amount && it.fallback && (
+            <span className="tiny" style={{ color: 'var(--f)' }}>
+              {fallbackHint(amount)}
+            </span>
+          )}
+          {saving === it.key && <span className="tiny muted">Сохраняем в «Мои продукты»…</span>}
+        </button>
+        {amount && !isSel && (
+          <span className="row-side">
+            <b style={{ fontSize: 15 }}>{fmtKcal(kcalNow)} ккал</b>
+            <span className="tiny muted">{qtyText(it.food, it.q)}</span>
+          </span>
+        )}
+        {isSel && deskQ && (
+          <InlineAdd food={it.food} q={deskQ} text={deskText} onSet={setDeskValue} onAdd={addSelected} inputRef={inputRef} />
+        )}
+        {!desktop && showRecentTitle && (
+          <button
+            className="icon-btn"
+            style={{ background: 'var(--acc-bg)', color: 'var(--acc-text)' }}
+            aria-label={`Добавить ${it.food.name}: ${qtyText(it.food, it.q)}`}
+            onClick={() => onAdd(it.food, it.q)}
+          >
+            <Icon name="plus" stroke={2.4} />
+          </button>
+        )}
+      </div>
+    );
+  };
+
+  const worldPending = online.status === 'loading';
+  const nothingAnywhere = hasQuery && localItems.length === 0 && onlineAll.length === 0 && !worldPending;
 
   return (
     <>
@@ -105,7 +283,7 @@ export function SearchPanel({ index, recent, desktop, inputRef, onPick, onAdd, o
             autoCorrect="off"
             spellCheck={false}
             enterKeyHint="search"
-            placeholder="Яйцо, гречка, лосось…"
+            placeholder="Яйцо 2 шт, whey 30 г, гречка…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={onKeyDown}
@@ -131,84 +309,93 @@ export function SearchPanel({ index, recent, desktop, inputRef, onPick, onAdd, o
       {showRecentTitle && (
         <div className="section-head">
           <h2>Недавние</h2>
-          {!desktop && items.length > 0 && <span className="small muted">«+» добавит как в прошлый раз</span>}
+          {!desktop && localItems.length > 0 && <span className="small muted">«+» добавит как в прошлый раз</span>}
         </div>
       )}
-      {!showRecentTitle && <div style={{ height: 12 }} />}
+      {!showRecentTitle &&
+        (amount ? (
+          <p className="query-amount small muted">
+            Количество: <b>{amountText(amount)}</b> · ищем «{text}»
+          </p>
+        ) : (
+          <div style={{ height: 12 }} />
+        ))}
 
-      {items.length === 0 ? (
-        <div className="list">
-          {query.trim() ? (
+      <div className="search-results" ref={listRef}>
+        {localItems.length > 0 && (
+          <div className="list" role="listbox" aria-label={hasQuery ? 'Свои и базовые продукты' : 'Недавние продукты'}>
+            {localItems.map((it, i) => renderRow(it, i))}
+          </div>
+        )}
+
+        {!hasQuery && localItems.length === 0 && (
+          <div className="list">
+            <div className="empty">Здесь появятся продукты, которые вы добавляли. Начните с поиска.</div>
+          </div>
+        )}
+
+        {hasQuery && online.status !== 'idle' && (
+          <section className="world" aria-label="Продукты со всего мира">
+            <div className="section-head world-head">
+              <h2>В мире · Open Food Facts</h2>
+              {worldPending && (
+                <span className="small muted world-loading">
+                  <span className="spinner" aria-hidden /> ищем…
+                </span>
+              )}
+            </div>
+            {online.status === 'offline' && <p className="world-note">Нет интернета — ищем только в своих и базовых продуктах</p>}
+            {online.status === 'error' && (
+              <p className="world-note">Open Food Facts сейчас не отвечает — ищем только в своих и базовых продуктах</p>
+            )}
+            {online.status === 'done' && onlineAll.length === 0 && <p className="world-note">В мировой базе ничего не нашли</p>}
+            {onlineItems.length > 0 && (
+              <div className="list" role="listbox" aria-label="Продукты из Open Food Facts">
+                {onlineItems.map((it, i) => renderRow(it, localItems.length + i))}
+                {onlineIncomplete.map((o) => (
+                  <div key={o.key} className="row">
+                    <button
+                      className="row-main"
+                      style={{ border: 0, background: 'transparent', padding: 0, textAlign: 'left', minHeight: 44 }}
+                      onClick={() => onCreateCustom(o.name)}
+                    >
+                      <span className="row-title">
+                        <Highlight text={o.title} query={text} />
+                      </span>
+                      <span className="small muted">{[o.brand, o.pack && `уп. ${o.pack}`].filter(Boolean).join(' · ') || 'Open Food Facts'}</span>
+                    </button>
+                    <span className="row-side">
+                      <span className="tiny muted no-kbju">нет КБЖУ</span>
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+            {hiddenCount > 0 && (
+              <button className="btn btn-outline btn-block world-more" onClick={() => setMoreFor(text)}>
+                Показать ещё {hiddenCount}
+              </button>
+            )}
+          </section>
+        )}
+
+        {nothingAnywhere && (
+          <div className="list">
             <div className="empty">
-              Ничего не нашли по запросу «{query.trim()}».
+              Ничего не нашли по запросу «{text}».
               <br />
-              <button className="btn btn-outline" style={{ marginTop: 12 }} onClick={() => onCreateCustom(query.trim())}>
+              <button className="btn btn-outline" style={{ marginTop: 12 }} onClick={() => onCreateCustom(text)}>
                 <Icon name="plus" size={18} /> Создать свой продукт
               </button>
             </div>
-          ) : (
-            <div className="empty">Здесь появятся продукты, которые вы добавляли. Начните с поиска.</div>
-          )}
-        </div>
-      ) : (
-        <div className="list" ref={listRef} role="listbox" aria-label="Продукты">
-          {items.map((it, i) => {
-            const isSel = desktop && it === selected;
-            const per100 = `${fmtKcal(it.food.kcal)} ккал на 100 г${it.food.piece ? ` · 1 ${it.food.pieceName ?? 'шт'} = ${fmtInt(it.food.piece)} г` : ''}`;
-            const kcalNow = forGrams(it.food, gramsOf(it.q, it.food.piece)).kcal;
-            return (
-              <div
-                key={it.food.id}
-                className={isSel ? 'row selected' : 'row'}
-                style={isSel ? { flexDirection: 'column', alignItems: 'stretch' } : undefined}
-                role="option"
-                aria-selected={isSel}
-              >
-                <button
-                  className="row-main"
-                  tabIndex={desktop ? -1 : 0}
-                  style={{ border: 0, background: 'transparent', padding: 0, textAlign: 'left', minHeight: 44 }}
-                  onClick={() => (desktop ? setSel(i) : onPick(it.food, it.q))}
-                  onDoubleClick={() => desktop && onAdd(it.food, it.q)}
-                >
-                  <span className="row-title">
-                    <Highlight text={it.food.name} query={query} />
-                    {it.food.custom && <span className="tiny muted"> · свой</span>}
-                  </span>
-                  <span className="small muted">
-                    {showRecentTitle ? `${qtyText(it.food, it.q)} · ${fmtKcal(kcalNow)} ккал` : per100}
-                  </span>
-                </button>
-                {isSel && deskQ && (
-                  <InlineAdd
-                    food={it.food}
-                    q={deskQ}
-                    text={deskText}
-                    onSet={setDeskValue}
-                    onAdd={addSelected}
-                    inputRef={inputRef}
-                  />
-                )}
-                {!desktop && showRecentTitle && (
-                  <button
-                    className="icon-btn"
-                    style={{ background: 'var(--acc-bg)', color: 'var(--acc-text)' }}
-                    aria-label={`Добавить ${it.food.name}: ${qtyText(it.food, it.q)}`}
-                    onClick={() => onAdd(it.food, it.q)}
-                  >
-                    <Icon name="plus" stroke={2.4} />
-                  </button>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      )}
+          </div>
+        )}
+      </div>
 
       {!desktop && (
         <>
           <div style={{ flex: 1, minHeight: 16 }} />
-          <button className="btn btn-outline btn-block" onClick={() => onCreateCustom(query.trim())}>
+          <button className="btn btn-outline btn-block" onClick={() => onCreateCustom(text)}>
             <Icon name="plus" size={20} /> Создать свой продукт
           </button>
         </>

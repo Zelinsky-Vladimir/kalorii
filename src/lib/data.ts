@@ -104,6 +104,33 @@ export function useRecent(foods: Food[], limit = 20): RecentItem[] {
   }, [recent, foods]);
 }
 
+/**
+ * Насколько привычен продукт: по последним записям дневника, свежие весят больше
+ * (запись месячной давности — вдвое меньше сегодняшней). Нужно, чтобы поиск ставил привычное выше.
+ */
+export function useFoodUsage(): Map<string, number> {
+  const rows = useLiveQuery(async () => {
+    const out: Pick<Entry, 'foodId' | 'created_at'>[] = [];
+    await db.entries
+      .orderBy('created_at')
+      .reverse()
+      .until(() => out.length >= 500)
+      .each((e) => {
+        if (e.deleted_at == null && e.foodId) out.push({ foodId: e.foodId, created_at: e.created_at });
+      });
+    return out;
+  }, []);
+  return useMemo(() => {
+    const now = Date.now();
+    const usage = new Map<string, number>();
+    for (const e of rows ?? []) {
+      const days = Math.max(0, (now - e.created_at) / 86400000);
+      usage.set(e.foodId!, (usage.get(e.foodId!) ?? 0) + Math.pow(0.5, days / 30));
+    }
+    return usage;
+  }, [rows]);
+}
+
 /** Добавить запись в дневник. Значения на 100 г копируются в запись, чтобы история не менялась. */
 export async function addEntry(date: string, food: Food, quantity: Quantity): Promise<Entry> {
   // штуки без веса штуки посчитать нельзя — подстрахуемся

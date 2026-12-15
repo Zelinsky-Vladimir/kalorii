@@ -137,7 +137,7 @@ export default function App() {
       const some = partial.name || partial.kcal != null;
       setDraft({
         ...partial,
-        pieceName: partial.piece ? 'уп.' : undefined,
+        pieceName: partial.piece ? (partial.pieceName ?? 'уп.') : undefined,
         barcode: r.code,
         note: r.offline ? NOTE_OFFLINE : some ? NOTE_PARTIAL : NOTE_MISSING,
       });
@@ -258,7 +258,7 @@ export default function App() {
                 recent={recent}
                 desktop
                 inputRef={searchRef}
-                onPick={(food, q) => setAdding({ food, q })}
+                onPick={(food, q, note) => setAdding({ food, q, note })}
                 onAdd={doAdd}
                 onCreateCustom={createCustom}
                 onScan={() => setScanOpen(true)}
@@ -289,7 +289,7 @@ export default function App() {
           recent={recent}
           desktop={false}
           inputRef={searchRef}
-          onPick={(food, q) => setAdding({ food, q })}
+          onPick={(food, q, note) => setAdding({ food, q, note })}
           onAdd={doAdd}
           onCreateCustom={createCustom}
           onScan={() => setScanOpen(true)}

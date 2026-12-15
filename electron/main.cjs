@@ -13,7 +13,7 @@
  * — отдельная папка данных, не трогает установленное приложение и ссылки kalorii://,
  *   а через несколько секунд «скачивается» ненастоящее обновление (перезапуск вместо установки).
  */
-const { app, BrowserWindow, Tray, Menu, Notification, shell, ipcMain, protocol, net } = require('electron');
+const { app, BrowserWindow, Tray, Menu, Notification, shell, ipcMain, protocol, net, session } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
@@ -253,6 +253,15 @@ function start() {
     if (!file.startsWith(DIST)) return new Response('Not found', { status: 404 });
     if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) file = path.join(DIST, 'index.html');
     return net.fetch(pathToFileURL(file).toString());
+  });
+
+  // Поиск Open Food Facts пускает запросы только с адресов http(s)://, а приложение открыто
+  // по адресу app://kalorii — разрешаем ему читать ответы именно этого сервиса.
+  session.defaultSession.webRequest.onHeadersReceived({ urls: ['https://search.openfoodfacts.org/*'] }, (details, callback) => {
+    const headers = { ...details.responseHeaders };
+    for (const k of Object.keys(headers)) if (k.toLowerCase() === 'access-control-allow-origin') delete headers[k];
+    headers['Access-Control-Allow-Origin'] = ['app://kalorii'];
+    callback({ responseHeaders: headers });
   });
 
   ipcMain.handle('open-external', (_e, url) => {
