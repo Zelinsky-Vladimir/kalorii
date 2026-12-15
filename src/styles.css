@@ -28,6 +28,7 @@
   --goal-line: #9aa2ae;
   --card-shadow: 0 1px 2px rgba(20, 23, 28, 0.05), 0 1px 1px rgba(20, 23, 28, 0.03);
   --google-btn-border: #d3d8df;
+  --thumb-bg: #f3f4f6;
   /* сканер: вид с камеры одинаково тёмный в обеих темах */
   --cam-bg: #0b0d10;
   --cam-text: #ffffff;
@@ -71,6 +72,7 @@
   --goal-line: #5c6470;
   --card-shadow: none;
   --google-btn-border: transparent;
+  --thumb-bg: #262b33;
   color-scheme: dark;
 }
 
@@ -107,6 +109,31 @@ h1, h2, h3, p { margin: 0; }
 .row-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
 .row-title { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
 .row-side { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex-shrink: 0; text-align: right; }
+/* строка-кнопка: картинка + текст (+ калории справа) */
+.row-btn { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; min-height: 44px; padding: 0; border: 0; background: transparent; text-align: left; }
+
+/* ---------- картинка продукта слева в строке ---------- */
+/* одна и та же скруглённая рамка для всех видов картинок */
+.thumb { width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; background: var(--thumb-bg); }
+.thumb img { display: block; width: 100%; height: 100%; }
+/* вырезка (продукт на прозрачном фоне) — целиком на светлой плашке */
+.thumb-cut img { object-fit: contain; padding: 3px; }
+/* фотография и фото упаковки — заполняют плашку */
+.thumb-photo img, .thumb-pack img { object-fit: cover; }
+.thumb-pack { background: #fff; }
+.thumb-letter { color: var(--muted); font-size: 16px; font-weight: 700; }
+:root[data-theme='dark'] .thumb-photo img, :root[data-theme='dark'] .thumb-pack img { filter: brightness(0.92); }
+
+/* ---------- записи дня: удаление ---------- */
+.entry { position: relative; overflow: hidden; border-top: 1px solid var(--line); }
+.entry:first-child { border-top: 0; }
+.entry-row { border-top: 0; background: var(--s1); gap: 8px; padding-right: 8px; position: relative; z-index: 1; transition: transform 0.2s ease; touch-action: pan-y; }
+.entry-row .row-btn { min-height: 44px; }
+.entry-del { width: 36px; height: 36px; flex-shrink: 0; border: 0; border-radius: 10px; background: transparent; color: var(--muted2); display: inline-flex; align-items: center; justify-content: center; opacity: 0.55; transition: opacity 0.15s ease, color 0.15s ease, background 0.15s ease; }
+.entry:hover .entry-del, .entry-del:focus-visible { opacity: 1; }
+.entry-del:hover { color: var(--danger); background: var(--s2); }
+.entry-swipe-del { position: absolute; top: 0; right: 0; bottom: 0; width: 96px; border: 0; background: var(--danger); color: #fff; font-size: 15px; font-weight: 700; }
+:root[data-theme='dark'] .entry-swipe-del { background: #c0392b; }
 .section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 22px 4px 8px; }
 .section-head h2 { font-size: 17px; font-weight: 700; }
 .empty { padding: 24px 16px; text-align: center; color: var(--muted); font-size: 14px; line-height: 20px; }
@@ -146,6 +173,7 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 /* ---------- шторка ---------- */
 .overlay { position: fixed; inset: 0; z-index: 50; background: var(--overlay); display: flex; align-items: flex-end; justify-content: center; animation: fade 0.15s ease; }
 .sheet { width: 100%; max-width: 520px; max-height: 92dvh; overflow-y: auto; padding: 10px 16px calc(20px + var(--safe-bottom)); border-radius: 28px 28px 0 0; background: var(--s1); display: flex; flex-direction: column; gap: 14px; animation: up 0.2s ease; }
+.sheet:focus { outline: none; }
 .sheet .handle { width: 40px; height: 5px; border-radius: 3px; background: var(--border); align-self: center; }
 .sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .sheet-head h2 { font-size: 22px; }
@@ -360,3 +388,8 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 .nw { white-space: nowrap; }
 .no-kbju { padding: 2px 8px; border-radius: 8px; background: var(--s2); white-space: nowrap; }
 .row[aria-busy='true'] { opacity: 0.6; }
+
+/* ---------- Настройки: источники картинок ---------- */
+.credits-link { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.credits-link:hover { color: var(--text); }
+.credits-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.5 ui-monospace, Consolas, monospace; color: var(--muted); }

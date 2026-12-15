@@ -1,0 +1,241 @@
+Kcalm — источники картинок / image credits
+
+1. Фото упаковок товаров (поиск «В мире», сканер штрих-кодов): Open Food Facts — https://world.openfoodfacts.org
+   Данные: Open Database License (ODbL). Фото: Creative Commons Attribution-ShareAlike (CC BY-SA). Картинки загружаются с images.openfoodfacts.org.
+
+2. Фото продуктов встроенной базы — Wikimedia Commons (файлы p-*.webp). Уменьшены и обрезаны до 112x112 px.
+   Формат: файл — исходный файл — автор — лицензия — страница
+
+p-adjika.webp — «Adjika e-citizen.jpg» — Moonsun1981 — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Adjika_e-citizen.jpg
+p-apple-juice.webp — «2019-07-20 08 09 51 A serving of apple juice in a plastic cup at the Marriott Residence Inn on Katy Mills Parkway in Katy, Fort Bend County, Texas.jpg» — Famartin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:2019-07-20_08_09_51_A_serving_of_apple_juice_in_a_plastic_cup_at_the_Marriott_Residence_Inn_on_Katy_Mills_Parkway_in_Katy,_Fort_Bend_County,_Texas.jpg
+p-barley.webp — «Barley grains.jpg» — 국립국어원 — CC BY-SA 2.0 kr — https://commons.wikimedia.org/wiki/File:Barley_grains.jpg
+p-beans.webp — «Ab food 18.jpg» — Andrey Butko — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Ab_food_18.jpg
+p-beer.webp — «2016-365-253 Under the Taps (21128015548).jpg» — cogdogblog — CC BY 2.0 — https://commons.wikimedia.org/wiki/File:2016-365-253_Under_the_Taps_(21128015548).jpg
+p-bliny.webp — «50 блінкоў на талерцы 240 мм.jpg» — Maksim L. — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:50_%D0%B1%D0%BB%D1%96%D0%BD%D0%BA%D0%BE%D1%9E_%D0%BD%D0%B0_%D1%82%D0%B0%D0%BB%D0%B5%D1%80%D1%86%D1%8B_240_%D0%BC%D0%BC.jpg
+p-borodinsky.webp — «Fresh made bread 05.jpg» — FranHogan — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Fresh_made_bread_05.jpg
+p-borscht.webp — «Borscht served.jpg» — liz west from Boxborough, MA — CC BY 2.0 — https://commons.wikimedia.org/wiki/File:Borscht_served.jpg
+p-brown-rice.webp — «Brown rice.jpg» — unknown — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Brown_rice.jpg
+p-brynza.webp — «Bryndza.jpg» — Kagor — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Bryndza.jpg
+p-buckwheat.webp — «Гречана каша2.jpg» — Samurai2593 — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:%D0%93%D1%80%D0%B5%D1%87%D0%B0%D0%BD%D0%B0_%D0%BA%D0%B0%D1%88%D0%B02.jpg
+p-buckwheat-meat.webp — «Гречана каша2.jpg» — Samurai2593 — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:%D0%93%D1%80%D0%B5%D1%87%D0%B0%D0%BD%D0%B0_%D0%BA%D0%B0%D1%88%D0%B02.jpg
+p-bulgur.webp — «Bulgur.jpg» — Myself — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Bulgur.jpg
+p-burger.webp — «Hamburger sandwich.jpg» — Ericd (talk · contribs) — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Hamburger_sandwich.jpg
+p-buzhenina.webp — «Schweinsbraten-1.jpg» — Rainer Zenz — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Schweinsbraten-1.jpg
+p-caesar.webp — «CaesarSalad3.jpg» — User Novellina on en.wikipedia — Public domain — https://commons.wikimedia.org/wiki/File:CaesarSalad3.jpg
+p-cappuccino.webp — «Cappuccino in original.jpg» — Vee Satayamas — CC BY 2.0 — https://commons.wikimedia.org/wiki/File:Cappuccino_in_original.jpg
+p-cauliflower.webp — «Chou-fleur 02.jpg» — Coyau — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Chou-fleur_02.jpg
+p-caviar.webp — «Ikura temaki zushi by Adonis Chen in Taipei.jpg» — Adonis Chen from Taipei — CC BY 2.0 — https://commons.wikimedia.org/wiki/File:Ikura_temaki_zushi_by_Adonis_Chen_in_Taipei.jpg
+p-chia.webp — «Semillas de Chía.jpg» — Magister Mathematicae — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Semillas_de_Ch%C3%ADa.jpg
+p-chicken.webp — «RotisserieChicken.jpg» — Joe Schneid, Louisville, KY — CC BY 3.0 — https://commons.wikimedia.org/wiki/File:RotisserieChicken.jpg
+p-chicken-breast.webp — «Raw chicken slices.jpg» — kakyusei — CC0 — https://commons.wikimedia.org/wiki/File:Raw_chicken_slices.jpg
+p-chicken-soup.webp — «Chicken Noodle Soup.jpg» — Hoyabird8 — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Chicken_Noodle_Soup.jpg
+p-chickpeas.webp — «Bengal gram, chickpea ( ছোলার ডাল).JPG» — Atudu — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Bengal_gram,_chickpea_(_%E0%A6%9B%E0%A7%8B%E0%A6%B2%E0%A6%BE%E0%A6%B0_%E0%A6%A1%E0%A6%BE%E0%A6%B2).JPG
+p-choc-dark.webp — «Green and Black's dark chocolate bar 2.jpg» — Mx. Granger — CC0 — https://commons.wikimedia.org/wiki/File:Green_and_Black%27s_dark_chocolate_bar_2.jpg
+p-coffee.webp — «Brickendon The Farmers Boy pub cup of coffee Hertfordshire England 01.jpg» — Acabashi — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Brickendon_The_Farmers_Boy_pub_cup_of_coffee_Hertfordshire_England_01.jpg
+p-coffee-milk.webp — «Caffe Latte at Pulse Cafe.jpg» — B adger1 — CC0 — https://commons.wikimedia.org/wiki/File:Caffe_Latte_at_Pulse_Cafe.jpg
+p-cola.webp — «Tumbler of cola with ice.jpg» — Simon Cousins from High Wycombe, England — CC BY 2.0 — https://commons.wikimedia.org/wiki/File:Tumbler_of_cola_with_ice.jpg
+p-compote.webp — «Kompot z suszonych sliwek.JPG» — Djdeaka — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Kompot_z_suszonych_sliwek.JPG
+p-condensed.webp — «Homemade condensed milk.jpg» — Krassotkin — CC0 — https://commons.wikimedia.org/wiki/File:Homemade_condensed_milk.jpg
+p-cookie.webp — «Ginny's Toll House Cookies Alc1.jpg» — Alcinoe — Public domain — https://commons.wikimedia.org/wiki/File:Ginny%27s_Toll_House_Cookies_Alc1.jpg
+p-corn.webp — «VegCorn.jpg» — The original Uploader was wstoakLL at English Wikipedia — Public domain — https://commons.wikimedia.org/wiki/File:VegCorn.jpg
+p-corn-grits.webp — «Gritsonly.jpg» — Ernesto Andrade — CC BY 2.0 — https://commons.wikimedia.org/wiki/File:Gritsonly.jpg
+p-couscous.webp — «Algerian couscous from Kabylia.jpg» — Slothtysloth — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Algerian_couscous_from_Kabylia.jpg
+p-crab-sticks.webp — «Kanikama.jpg» — Original uploader was Natto at ja.wikipedia — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Kanikama.jpg
+p-cream.webp — «Milk-bottle.jpg» — FiveRings (talk) — CC BY 3.0 — https://commons.wikimedia.org/wiki/File:Milk-bottle.jpg
+p-crispbread.webp — «Knaeckebroed.jpg» — Cymydog Naakka — Public domain — https://commons.wikimedia.org/wiki/File:Knaeckebroed.jpg
+p-croissant.webp — «Croissant-Petr Kratochvil.jpg» — Petr Kratochvil — CC0 — https://commons.wikimedia.org/wiki/File:Croissant-Petr_Kratochvil.jpg
+p-cutlet.webp — «Kotleta.JPG» — Digr — Public domain — https://commons.wikimedia.org/wiki/File:Kotleta.JPG
+p-deruny.webp — «Potato pancakes.jpg» — Photo made by Daniel Spils and uploaded to flickr.com — CC BY-SA 2.0 — https://commons.wikimedia.org/wiki/File:Potato_pancakes.jpg
+p-doktorskaya.webp — «Докторская колбаса 02.jpg» — Pannet — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:%D0%94%D0%BE%D0%BA%D1%82%D0%BE%D1%80%D1%81%D0%BA%D0%B0%D1%8F_%D0%BA%D0%BE%D0%BB%D0%B1%D0%B0%D1%81%D0%B0_02.jpg
+p-egg-white.webp — «Chicken egg01 monovular.jpg» — miya — CC BY 3.0 — https://commons.wikimedia.org/wiki/File:Chicken_egg01_monovular.jpg
+p-feta.webp — «Feta Greece 2.jpg» — Dominik Hundhammer — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Feta_Greece_2.jpg
+p-flax.webp — «Brown Flax Seeds.jpg» — Sanjay Acharya — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Brown_Flax_Seeds.jpg
+p-fried-egg.webp — «Fried Egg 2.jpg» — Matthew Murdoch — CC BY 2.0 — https://commons.wikimedia.org/wiki/File:Fried_Egg_2.jpg
+p-fried-potato.webp — «Deep-fried Potatoes - Kolkata 2011-02-15 1405.JPG» — Biswarup Ganguly — CC BY 3.0 — https://commons.wikimedia.org/wiki/File:Deep-fried_Potatoes_-_Kolkata_2011-02-15_1405.JPG
+p-ghee.webp — «Butterschmalz-3.jpg» — Rainer Z ... — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Butterschmalz-3.jpg
+p-golubtsy.webp — «Hnaberd dolma festival (1).jpg» — Armineaghayan — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Hnaberd_dolma_festival_(1).jpg
+p-grapes.webp — «Grapes, Rostov-on-Don, Russia.jpg» — Vyacheslav Argenberg — CC BY 4.0 — https://commons.wikimedia.org/wiki/File:Grapes,_Rostov-on-Don,_Russia.jpg
+p-green-borscht.webp — «Sorrel soup with egg and croutons (Zupa szczawiowa z jajkiem i grzankami).jpg» — Michał Sulik — CC BY 3.0 — https://commons.wikimedia.org/wiki/File:Sorrel_soup_with_egg_and_croutons_(Zupa_szczawiowa_z_jajkiem_i_grzankami).jpg
+p-halva.webp — «Orient sweets (special halva) Samarkand, Siyab.jpg» — Shuhrenataxmedov — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Orient_sweets_(special_halva)_Samarkand,_Siyab.jpg
+p-hearts.webp — «Pig's guts.jpg» — Bapak Alex — CC BY 4.0 — https://commons.wikimedia.org/wiki/File:Pig%27s_guts.jpg
+p-icecream.webp — «Black sesame soft ice cream.jpg» — Kwekwe — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Black_sesame_soft_ice_cream.jpg
+p-jam.webp — «Glaswithvarenie.JPG» — Schlurcher — CC BY 4.0 — https://commons.wikimedia.org/wiki/File:Glaswithvarenie.JPG
+p-kefir.webp — «Kefir in a glass.JPG» — Quijote at Russian Wikipedia — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Kefir_in_a_glass.JPG
+p-ketchup.webp — «Ketchup 20160918 181342 (cropped).jpg» — Kim Holger Kelting — CC BY 4.0 — https://commons.wikimedia.org/wiki/File:Ketchup_20160918_181342_(cropped).jpg
+p-kholodets.webp — «Holodez s hrenom.JPG» — Phping — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Holodez_s_hrenom.JPG
+p-kiev.webp — «Chicken Kiev Flickr.jpg» — Bev Sykes from Davis, CA, USA — CC BY 2.0 — https://commons.wikimedia.org/wiki/File:Chicken_Kiev_Flickr.jpg
+p-korean-carrot.webp — «Korean-style carrot.jpg» — Off-shell — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Korean-style_carrot.jpg
+p-kvass.webp — «Glass of kvass.jpg» — Edmund Schluessel — Public domain — https://commons.wikimedia.org/wiki/File:Glass_of_kvass.jpg
+p-lard.webp — «Homelard.jpg» — No machine-readable author provided. Peter G Werner~commonswiki assumed (based on copyright claims). — CC BY 2.5 — https://commons.wikimedia.org/wiki/File:Homelard.jpg
+p-lentils.webp — «3 types of lentil.png» — User:Justinc — CC BY-SA 2.5 — https://commons.wikimedia.org/wiki/File:3_types_of_lentil.png
+p-mandarin.webp — «Citrus reticulata April 2013 Nordbaden.JPG» — 4028mdk09 — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Citrus_reticulata_April_2013_Nordbaden.JPG
+p-mashed.webp — «Sous vide mashed potatoes.jpg» — sousvideguy — CC BY 2.0 — https://commons.wikimedia.org/wiki/File:Sous_vide_mashed_potatoes.jpg
+p-mayo.webp — «Mayonnaise (1).jpg» — jules — CC BY 2.0 — https://commons.wikimedia.org/wiki/File:Mayonnaise_(1).jpg
+p-medovik.webp — «Medovik.jpg» — Edinburgh blog — CC BY 2.0 — https://commons.wikimedia.org/wiki/File:Medovik.jpg
+p-melon.webp — «Cucumis melo var. reticulatus (photo by Scott Bauer).jpg» — USDA photo by Scott Bauer. Image Number K7355-11. — Public domain — https://commons.wikimedia.org/wiki/File:Cucumis_melo_var._reticulatus_(photo_by_Scott_Bauer).jpg
+p-millet.webp — «A closeup of Pearl Millet (Cumbu).JPG» — Thamizhpparithi Maari — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:A_closeup_of_Pearl_Millet_(Cumbu).JPG
+p-mustard.webp — «Mustard.JPG» — fuji01 — CC0 — https://commons.wikimedia.org/wiki/File:Mustard.JPG
+p-napoleon.webp — «Mille-feuille français 1.jpg» — Zantastik — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Mille-feuille_fran%C3%A7ais_1.jpg
+p-noodles.webp — «Mama instant noodle block.jpg» — Takeaway — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Mama_instant_noodle_block.jpg
+p-oats.webp — «Rolled oats.jpg» — en:user:Hankwang — Public domain — https://commons.wikimedia.org/wiki/File:Rolled_oats.jpg
+p-oj.webp — «2021-10-10 08 12 00 A glass of orange juice at the Denny's in Kailua-Kona, Hawaii County, Hawaii.jpg» — Famartin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:2021-10-10_08_12_00_A_glass_of_orange_juice_at_the_Denny%27s_in_Kailua-Kona,_Hawaii_County,_Hawaii.jpg
+p-okroshka.webp — «Окрошка Okroshka 05.jpg» — Nikkolo — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:%D0%9E%D0%BA%D1%80%D0%BE%D1%88%D0%BA%D0%B0_Okroshka_05.jpg
+p-oladi.webp — «Caviar, Bob Bob Ricard, Soho, London.jpg» — Ewan Munro — CC BY-SA 2.0 — https://commons.wikimedia.org/wiki/File:Caviar,_Bob_Bob_Ricard,_Soho,_London.jpg
+p-olivier.webp — «Ensalada rusa argentina.JPG» — Carlosdisogra — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Ensalada_rusa_argentina.JPG
+p-omelette.webp — «FoodOmelete.jpg» — Renee Comet (photographer) — Public domain — https://commons.wikimedia.org/wiki/File:FoodOmelete.jpg
+p-pampushki.webp — «Pampushky-plain.jpg» — Kagor at Ukrainian Wikipedia — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Pampushky-plain.jpg
+p-pasta-navy.webp — «Navy-style 2020-01-30 Макароны «по-флотски».jpg» — Zuzu172 — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Navy-style_2020-01-30_%D0%9C%D0%B0%D0%BA%D0%B0%D1%80%D0%BE%D0%BD%D1%8B_%C2%AB%D0%BF%D0%BE-%D1%84%D0%BB%D0%BE%D1%82%D1%81%D0%BA%D0%B8%C2%BB.jpg
+p-pastila.webp — «Kolomna Pastila.jpg» — Viktorianec — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Kolomna_Pastila.jpg
+p-peanut-butter.webp — «2020-03-24 20 57 22 An open jar of Skippy Creamy Peanut Butter in the Dulles section of Sterling, Loudoun County, Virginia.jpg» — Famartin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:2020-03-24_20_57_22_An_open_jar_of_Skippy_Creamy_Peanut_Butter_in_the_Dulles_section_of_Sterling,_Loudoun_County,_Virginia.jpg
+p-pelmeni.webp — «Pelmeni Russian.jpg» — Eugene Kim @ Flickr — CC BY 2.0 — https://commons.wikimedia.org/wiki/File:Pelmeni_Russian.jpg
+p-persimmon.webp — «Fuyu persimmon fruits, one cut open.jpg» — Frank Schulenburg — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Fuyu_persimmon_fruits,_one_cut_open.jpg
+p-pickle.webp — «Polish style pickled cucumbers IMGP0413.jpg» — Nikodem Nijaki — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Polish_style_pickled_cucumbers_IMGP0413.jpg
+p-pirozhok.webp — «Пирожки 03.jpg» — Pannet — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:%D0%9F%D0%B8%D1%80%D0%BE%D0%B6%D0%BA%D0%B8_03.jpg
+p-pizza.webp — «Pizza-3007395.jpg» — igorovsyannykov — CC0 — https://commons.wikimedia.org/wiki/File:Pizza-3007395.jpg
+p-plov.webp — «Polu.jpg» — Mizu basyo at Japanese Wikipedia — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Polu.jpg
+p-plum.webp — «Plums African Rose - whole, halved and slice.jpg» — Ivar Leidus — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Plums_African_Rose_-_whole,_halved_and_slice.jpg
+p-processed-cheese.webp — «Processed cheese 1.jpg» — Hyeon-Jeong Suk — CC BY 2.0 — https://commons.wikimedia.org/wiki/File:Processed_cheese_1.jpg
+p-protein-bar.webp — «Snickers-broken.JPG» — Evan-Amos — Public domain — https://commons.wikimedia.org/wiki/File:Snickers-broken.JPG
+p-pumpkin-seeds.webp — «Pepita de calabaza.jpg» — Dmitry Makeev — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Pepita_de_calabaza.jpg
+p-quail-egg.webp — «Quail eggs (Перепелиные яйца).jpg» — Alon-De-Lon — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Quail_eggs_(%D0%9F%D0%B5%D1%80%D0%B5%D0%BF%D0%B5%D0%BB%D0%B8%D0%BD%D1%8B%D0%B5_%D1%8F%D0%B9%D1%86%D0%B0).jpg
+p-ragout.webp — «Ratatouille home cooked.jpg» — Jack145945 — CC0 — https://commons.wikimedia.org/wiki/File:Ratatouille_home_cooked.jpg
+p-rice.webp — «Bap (cooked rice) 2.jpg» — plusstory1 — CC BY 4.0 — https://commons.wikimedia.org/wiki/File:Bap_(cooked_rice)_2.jpg
+p-ryazhenka.webp — «Ryazhenka16c.JPG» — Off-shell — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Ryazhenka16c.JPG
+p-rye-bread.webp — «100% Rye Bread (5752657009).jpg» — Veganbaking.net from USA — CC BY-SA 2.0 — https://commons.wikimedia.org/wiki/File:100%25_Rye_Bread_(5752657009).jpg
+p-salami.webp — «Salami aka.jpg» — André Karwath aka Aka — CC BY-SA 2.5 — https://commons.wikimedia.org/wiki/File:Salami_aka.jpg
+p-salo.webp — «Sało.JPG» — Beiot — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Sa%C5%82o.JPG
+p-sauerkraut.webp — «Cavolo salato.jpg» — Kagor (original image); color processing by Off-shell — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Cavolo_salato.jpg
+p-schnitzel.webp — «Breitenlesau Krug Bräu Schnitzel.JPG» — Benreis — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Breitenlesau_Krug_Br%C3%A4u_Schnitzel.JPG
+p-semolina.webp — «Krupicová kaše s kakaem 02.jpg» — Pohled 111 — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Krupicov%C3%A1_ka%C5%A1e_s_kakaem_02.jpg
+p-servelat.webp — «Salami aka.jpg» — André Karwath aka Aka — CC BY-SA 2.5 — https://commons.wikimedia.org/wiki/File:Salami_aka.jpg
+p-sesame.webp — «Sesame-Seeds.jpg» — No machine-readable author provided. Ies assumed (based on copyright claims). — Public domain — https://commons.wikimedia.org/wiki/File:Sesame-Seeds.jpg
+p-shashlik.webp — «Shashlik.jpg» — Игоревич — Public domain — https://commons.wikimedia.org/wiki/File:Shashlik.jpg
+p-shawarma.webp — «Шаурма 1 (cropped).jpg» — Varvara Kless-Kaminskaia — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:%D0%A8%D0%B0%D1%83%D1%80%D0%BC%D0%B0_1_(cropped).jpg
+p-shuba.webp — «Selidi pod shuboi.jpg» — User:Zserghei — Public domain — https://commons.wikimedia.org/wiki/File:Selidi_pod_shuboi.jpg
+p-smetana.webp — «Smietana.JPG» — Dobromila — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Smietana.JPG
+p-solyanka.webp — «Soljanka food 05.jpg» — Pannet — CC BY 4.0 — https://commons.wikimedia.org/wiki/File:Soljanka_food_05.jpg
+p-sosiski.webp — «Russian sausage.JPG» — Sidik iz PTU — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Russian_sausage.JPG
+p-soy-sauce.webp — «Soy sauce 2.jpg» — 국립국어원 — CC BY-SA 2.0 kr — https://commons.wikimedia.org/wiki/File:Soy_sauce_2.jpg
+p-split-peas.webp — «Split pea.jpg» — Sanjay Acharya — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Split_pea.jpg
+p-squid.webp — «Calamares tapas.jpg» — Flickr.com user "deramaenrama" — CC BY 2.0 — https://commons.wikimedia.org/wiki/File:Calamares_tapas.jpg
+p-sugar.webp — «Sucre blanc cassonade complet rapadura.jpg» — Romain Behar — Public domain — https://commons.wikimedia.org/wiki/File:Sucre_blanc_cassonade_complet_rapadura.jpg
+p-suluguni.webp — «Sulguni slice.JPG» — Jonathan Cardy — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Sulguni_slice.JPG
+p-sunflower-seeds.webp — «Sunflowers seeds.jpg» — Yuriy75 — Public domain — https://commons.wikimedia.org/wiki/File:Sunflowers_seeds.jpg
+p-sushki.webp — «Sooshki.jpg» — Wesha — Public domain — https://commons.wikimedia.org/wiki/File:Sooshki.jpg
+p-syrniki.webp — «Syrniki6.jpg» — Tatyana Morozyuk, color processing by Off-shell — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Syrniki6.jpg
+p-syrok.webp — «2020-AlexandrovBYu-sample4.jpg» — Ivtorov — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:2020-AlexandrovBYu-sample4.jpg
+p-tea.webp — «Cup of tea Pitta Corner Wood Green High Road Haringey London England 01.jpg» — Acabashi — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Cup_of_tea_Pitta_Corner_Wood_Green_High_Road_Haringey_London_England_01.jpg
+p-tomato-paste.webp — «Tomato paste on spoon.jpg» — SKopp — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Tomato_paste_on_spoon.jpg
+p-turkey.webp — «Thanksgiving Turkey.jpg» — Patrick Fitzgerald from Atlanta, GA, USA — CC BY 2.0 — https://commons.wikimedia.org/wiki/File:Thanksgiving_Turkey.jpg
+p-tushonka.webp — «Tushonka beef.jpg» — Bestalex — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Tushonka_beef.jpg
+p-tvorog.webp — «Latte 016.jpg» — Kagor at Ukrainian Wikipedia ; processed by Off-shell — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Latte_016.jpg
+p-ukha.webp — «Uha 013.jpg» — Kagor — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Uha_013.jpg
+p-vareniki.webp — «Varenyky with Potatoes - 2026 -03.jpg» — DemieK07 — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Varenyky_with_Potatoes_-_2026_-03.jpg
+p-veg-salad.webp — «Chopska.jpg» — Popo le Chien — CC0 — https://commons.wikimedia.org/wiki/File:Chopska.jpg
+p-vinegret.webp — «Vinegret cleaned.jpg» — Loyna (original image) ; processed by Off-shell — CC BY-SA 2.5 — https://commons.wikimedia.org/wiki/File:Vinegret_cleaned.jpg
+p-wafers.webp — «Neapolitaner Waffel 2.jpg» — Pilettes — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Neapolitaner_Waffel_2.jpg
+p-watermelon.webp — «Taiwan 2009 Tainan City Organic Farm Watermelon FRD 7962.jpg» — Fred Hsu (Wikipedia:User:Fred Hsu on en.wikipedia) — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Taiwan_2009_Tainan_City_Organic_Farm_Watermelon_FRD_7962.jpg
+p-wholegrain.webp — «Vegan no-knead whole wheat bread loaf, September 2010.jpg» — Veganbaking.net — CC BY-SA 2.0 — https://commons.wikimedia.org/wiki/File:Vegan_no-knead_whole_wheat_bread_loaf,_September_2010.jpg
+p-yogurt.webp — «Joghurt.jpg» — No machine-readable author provided. Rainer Zenz assumed (based on copyright claims). — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Joghurt.jpg
+p-zapekanka.webp — «2021 Zapiekanka ziemniaczana z beszamelem.jpg» — Jacek Halicki — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:2021_Zapiekanka_ziemniaczana_z_beszamelem.jpg
+p-zefir.webp — «Zefyrai.JPG» — Bearas — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Zefyrai.JPG
+p-zharkoe.webp — «Schweinsbraten-1.jpg» — Rainer Zenz — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Schweinsbraten-1.jpg
+
+3. Картинки-вырезки продуктов (файлы c-*.webp): TheMealDB — https://www.themealdb.com (ingredient images).
+   Отдельной открытой лицензии на эти изображения TheMealDB не публикует; используются через бесплатный публичный API (ключ для разработки/обучения). Уменьшены до 112x112 px.
+
+c-almonds.webp — Almonds — https://www.themealdb.com/images/ingredients/Almonds.png
+c-apples.webp — Apples — https://www.themealdb.com/images/ingredients/Apples.png
+c-apricot.webp — Apricot — https://www.themealdb.com/images/ingredients/Apricot.png
+c-aubergine.webp — Aubergine — https://www.themealdb.com/images/ingredients/Aubergine.png
+c-avocado.webp — Avocado — https://www.themealdb.com/images/ingredients/Avocado.png
+c-bacon.webp — Bacon — https://www.themealdb.com/images/ingredients/Bacon.png
+c-baguette.webp — Baguette — https://www.themealdb.com/images/ingredients/Baguette.png
+c-banana.webp — Banana — https://www.themealdb.com/images/ingredients/Banana.png
+c-beef.webp — Beef — https://www.themealdb.com/images/ingredients/Beef.png
+c-beetroot.webp — Beetroot — https://www.themealdb.com/images/ingredients/Beetroot.png
+c-blueberries.webp — Blueberries — https://www.themealdb.com/images/ingredients/Blueberries.png
+c-bread.webp — Bread — https://www.themealdb.com/images/ingredients/Bread.png
+c-broccoli.webp — Broccoli — https://www.themealdb.com/images/ingredients/Broccoli.png
+c-cabbage.webp — Cabbage — https://www.themealdb.com/images/ingredients/Cabbage.png
+c-carrots.webp — Carrots — https://www.themealdb.com/images/ingredients/Carrots.png
+c-cashew-nuts.webp — Cashew Nuts — https://www.themealdb.com/images/ingredients/Cashew%20Nuts.png
+c-cheese.webp — Cheese — https://www.themealdb.com/images/ingredients/Cheese.png
+c-cherry.webp — Cherry — https://www.themealdb.com/images/ingredients/Cherry.png
+c-chicken-liver.webp — Chicken Liver — https://www.themealdb.com/images/ingredients/Chicken%20Liver.png
+c-chicken-thighs.webp — Chicken Thighs — https://www.themealdb.com/images/ingredients/Chicken%20Thighs.png
+c-chicken-wings.webp — Chicken Wings — https://www.themealdb.com/images/ingredients/Chicken%20Wings.png
+c-chicken.webp — Chicken — https://www.themealdb.com/images/ingredients/Chicken.png
+c-cod.webp — Cod — https://www.themealdb.com/images/ingredients/Cod.png
+c-cucumber.webp — Cucumber — https://www.themealdb.com/images/ingredients/Cucumber.png
+c-dried-apricots.webp — Dried Apricots — https://www.themealdb.com/images/ingredients/Dried%20Apricots.png
+c-egg.webp — Egg — https://www.themealdb.com/images/ingredients/Egg.png
+c-eggs.webp — Eggs — https://www.themealdb.com/images/ingredients/Eggs.png
+c-emmentaler-cheese.webp — Emmentaler Cheese — https://www.themealdb.com/images/ingredients/Emmentaler%20Cheese.png
+c-farfalle.webp — Farfalle — https://www.themealdb.com/images/ingredients/Farfalle.png
+c-figs.webp — Figs — https://www.themealdb.com/images/ingredients/Figs.png
+c-fries.webp — Fries — https://www.themealdb.com/images/ingredients/Fries.png
+c-garlic.webp — Garlic — https://www.themealdb.com/images/ingredients/Garlic.png
+c-goats-cheese.webp — Goats Cheese — https://www.themealdb.com/images/ingredients/Goats%20Cheese.png
+c-grapefruit.webp — Grapefruit — https://www.themealdb.com/images/ingredients/Grapefruit.png
+c-hake.webp — Hake — https://www.themealdb.com/images/ingredients/Hake.png
+c-ham.webp — Ham — https://www.themealdb.com/images/ingredients/Ham.png
+c-herring.webp — Herring — https://www.themealdb.com/images/ingredients/Herring.png
+c-honey.webp — Honey — https://www.themealdb.com/images/ingredients/Honey.png
+c-horseradish.webp — Horseradish — https://www.themealdb.com/images/ingredients/Horseradish.png
+c-kiwi.webp — Kiwi — https://www.themealdb.com/images/ingredients/Kiwi.png
+c-lamb.webp — Lamb — https://www.themealdb.com/images/ingredients/Lamb.png
+c-lemon.webp — Lemon — https://www.themealdb.com/images/ingredients/Lemon.png
+c-lettuce.webp — Lettuce — https://www.themealdb.com/images/ingredients/Lettuce.png
+c-mackerel.webp — Mackerel — https://www.themealdb.com/images/ingredients/Mackerel.png
+c-mango.webp — Mango — https://www.themealdb.com/images/ingredients/Mango.png
+c-medjool-dates.webp — Medjool Dates — https://www.themealdb.com/images/ingredients/Medjool%20Dates.png
+c-melted-butter.webp — Melted Butter — https://www.themealdb.com/images/ingredients/Melted%20Butter.png
+c-milk-chocolate.webp — Milk Chocolate — https://www.themealdb.com/images/ingredients/Milk%20Chocolate.png
+c-milk.webp — Milk — https://www.themealdb.com/images/ingredients/Milk.png
+c-minced-beef.webp — Minced Beef — https://www.themealdb.com/images/ingredients/Minced%20Beef.png
+c-minced-pork.webp — Minced Pork — https://www.themealdb.com/images/ingredients/Minced%20Pork.png
+c-mozzarella-balls.webp — Mozzarella Balls — https://www.themealdb.com/images/ingredients/Mozzarella%20Balls.png
+c-mushrooms.webp — Mushrooms — https://www.themealdb.com/images/ingredients/Mushrooms.png
+c-oil.webp — Oil — https://www.themealdb.com/images/ingredients/Oil.png
+c-olive-oil.webp — Olive Oil — https://www.themealdb.com/images/ingredients/Olive%20Oil.png
+c-onion.webp — Onion — https://www.themealdb.com/images/ingredients/Onion.png
+c-orange.webp — Orange — https://www.themealdb.com/images/ingredients/Orange.png
+c-parmesan.webp — Parmesan — https://www.themealdb.com/images/ingredients/Parmesan.png
+c-peaches.webp — Peaches — https://www.themealdb.com/images/ingredients/Peaches.png
+c-peanuts.webp — Peanuts — https://www.themealdb.com/images/ingredients/Peanuts.png
+c-pears.webp — Pears — https://www.themealdb.com/images/ingredients/Pears.png
+c-peas.webp — Peas — https://www.themealdb.com/images/ingredients/Peas.png
+c-pineapple-chunks.webp — Pineapple Chunks — https://www.themealdb.com/images/ingredients/Pineapple%20Chunks.png
+c-pistachio.webp — Pistachio — https://www.themealdb.com/images/ingredients/Pistachio.png
+c-pita-bread.webp — Pita Bread — https://www.themealdb.com/images/ingredients/Pita%20Bread.png
+c-pomegranate.webp — Pomegranate — https://www.themealdb.com/images/ingredients/Pomegranate.png
+c-pork-back-ribs.webp — Pork Back Ribs — https://www.themealdb.com/images/ingredients/Pork%20Back%20Ribs.png
+c-pork-chops.webp — Pork Chops — https://www.themealdb.com/images/ingredients/Pork%20Chops.png
+c-pork-shoulder.webp — Pork Shoulder — https://www.themealdb.com/images/ingredients/Pork%20Shoulder.png
+c-potatoes.webp — Potatoes — https://www.themealdb.com/images/ingredients/Potatoes.png
+c-prawns.webp — Prawns — https://www.themealdb.com/images/ingredients/Prawns.png
+c-prunes.webp — Prunes — https://www.themealdb.com/images/ingredients/Prunes.png
+c-pumpkin.webp — Pumpkin — https://www.themealdb.com/images/ingredients/Pumpkin.png
+c-quinoa.webp — Quinoa — https://www.themealdb.com/images/ingredients/Quinoa.png
+c-radish.webp — Radish — https://www.themealdb.com/images/ingredients/Radish.png
+c-raisins.webp — Raisins — https://www.themealdb.com/images/ingredients/Raisins.png
+c-raspberries.webp — Raspberries — https://www.themealdb.com/images/ingredients/Raspberries.png
+c-red-pepper.webp — Red Pepper — https://www.themealdb.com/images/ingredients/Red%20Pepper.png
+c-red-wine.webp — Red Wine — https://www.themealdb.com/images/ingredients/Red%20Wine.png
+c-salmon.webp — Salmon — https://www.themealdb.com/images/ingredients/Salmon.png
+c-sardines.webp — Sardines — https://www.themealdb.com/images/ingredients/Sardines.png
+c-semi-skimmed-milk.webp — Semi-skimmed Milk — https://www.themealdb.com/images/ingredients/Semi-skimmed%20Milk.png
+c-shelled-hazelnuts.webp — Shelled Hazelnuts — https://www.themealdb.com/images/ingredients/Shelled%20Hazelnuts.png
+c-smoked-salmon.webp — Smoked Salmon — https://www.themealdb.com/images/ingredients/Smoked%20Salmon.png
+c-spaghetti.webp — Spaghetti — https://www.themealdb.com/images/ingredients/Spaghetti.png
+c-spinach.webp — Spinach — https://www.themealdb.com/images/ingredients/Spinach.png
+c-strawberries.webp — Strawberries — https://www.themealdb.com/images/ingredients/Strawberries.png
+c-toast.webp — Toast — https://www.themealdb.com/images/ingredients/Toast.png
+c-tomato.webp — Tomato — https://www.themealdb.com/images/ingredients/Tomato.png
+c-trout.webp — Trout — https://www.themealdb.com/images/ingredients/Trout.png
+c-tuna.webp — Tuna — https://www.themealdb.com/images/ingredients/Tuna.png
+c-veal.webp — Veal — https://www.themealdb.com/images/ingredients/Veal.png
+c-walnuts.webp — Walnuts — https://www.themealdb.com/images/ingredients/Walnuts.png
+c-white-fish-fillets.webp — White Fish Fillets — https://www.themealdb.com/images/ingredients/White%20Fish%20Fillets.png
+c-zucchini.webp — Zucchini — https://www.themealdb.com/images/ingredients/Zucchini.png

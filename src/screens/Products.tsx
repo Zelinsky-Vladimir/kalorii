@@ -4,6 +4,7 @@ import { saveCustomFood, softDeleteCustomFood, useCustomFoods } from '../lib/dat
 import { fmt1, fmtInt, fmtKcal, kcalFromMacros, parseNum } from '../lib/nutrition';
 import { normalizeBarcode } from '../lib/barcode';
 import { Icon } from '../components/ui';
+import { FoodThumb } from '../components/FoodThumb';
 
 interface Form {
   name: string;
@@ -224,6 +225,7 @@ export function Products({
         {list.length === 0 && <div className="empty">Здесь будут продукты, которые вы добавите сами.</div>}
         {list.map((x) => (
           <div className="row" key={x.id}>
+            <FoodThumb food={x} />
             <span className="row-main">
               <span className="row-title">{x.name}</span>
               <span className="small muted">

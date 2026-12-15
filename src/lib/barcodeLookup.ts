@@ -2,6 +2,7 @@ import type { CustomFood } from '../types';
 import { barcodeVariants, normalizeBarcode, offProductUrl, parseOffResponse, type ProductData } from './barcode';
 import { saveCustomFood } from './data';
 import { db } from './db';
+import { rememberOffImage } from './foodImages';
 
 export type LookupResult =
   /** уже есть в «Моих продуктах» */
@@ -56,6 +57,8 @@ export interface OffProductToSave {
   c: number;
   piece?: number;
   pieceName?: string;
+  /** фото упаковки: запоминается на устройстве по штрих-коду */
+  image?: string;
 }
 
 /**
@@ -66,6 +69,7 @@ export interface OffProductToSave {
 export async function saveOffProduct(code: string, product: OffProductToSave): Promise<CustomFood> {
   const digits = code.replace(/\D/g, '');
   const barcode = normalizeBarcode(digits) ?? (digits || undefined);
+  if (barcode && product.image) await rememberOffImage(barcode, product.image);
   if (barcode) {
     const existing = await findCustomByBarcode(barcode);
     if (existing) return existing;

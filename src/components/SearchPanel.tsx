@@ -9,6 +9,7 @@ import type { OnlineFood } from '../lib/offSearch';
 import { offSource, useOnlineSearch } from '../lib/onlineSearch';
 import { amountText, fallbackHint, parseQuantityQuery, quantityFor, type ParsedAmount } from '../lib/quantityQuery';
 import { Highlight, Icon } from './ui';
+import { FoodThumb } from './FoodThumb';
 
 interface Props {
   index: IndexedFood[];
@@ -23,6 +24,8 @@ interface Props {
   /** открыть сканер штрих-кода */
   onScan: () => void;
   onBack?: () => void;
+  /** сменился день: раскрытая строка закрывается */
+  resetKey?: string;
 }
 
 interface Item {
@@ -70,14 +73,12 @@ function Macros({ x }: { x: { kcal: number; p: number; f: number; c: number } })
   );
 }
 
-export function SearchPanel({ index, recent, desktop, inputRef, onPick, onAdd, onCreateCustom, onScan, onBack }: Props) {
+export function SearchPanel({ index, recent, desktop, inputRef, onPick, onAdd, onCreateCustom, onScan, onBack, resetKey = '' }: Props) {
   const [query, setQuery] = useState('');
-  // выделенная строка (-1 — ничего не выбрано). Выделяется только по клику или стрелкам;
-  // при новом запросе выделение сбрасывается сразу, чтобы быстрый Enter не взял старую строку
-  const [selState, setSelState] = useState({ query: '', i: -1 });
-  const sel = selState.query === query ? selState.i : -1;
-  const setSel = (f: number | ((i: number) => number)) =>
-    setSelState({ query, i: typeof f === 'function' ? f(sel) : f });
+  // Выделенная (раскрытая) строка — только та, которую человек выбрал сейчас кликом или стрелками.
+  // Запоминается продукт, а не номер строки: если список обновился (синхронизация, новая запись),
+  // выделение не «перепрыгнет» на другой продукт. Новый запрос или другой день — выделения нет.
+  const [selState, setSelState] = useState<{ query: string; resetKey: string; key: string | null }>({ query: '', resetKey, key: null });
   const listRef = useRef<HTMLDivElement>(null);
   const usage = useFoodUsage();
 
@@ -119,7 +120,16 @@ export function SearchPanel({ index, recent, desktop, inputRef, onPick, onAdd, o
   const hiddenCount = onlineAll.length - onlineItems.length - onlineIncomplete.length;
 
   const items = useMemo(() => [...localItems, ...onlineItems], [localItems, onlineItems]);
-  const selected = sel >= 0 ? items[Math.min(sel, items.length - 1)] : undefined;
+  const sel =
+    selState.key != null && selState.query === query && selState.resetKey === resetKey
+      ? items.findIndex((it) => it.key === selState.key)
+      : -1;
+  const selected = sel >= 0 ? items[sel] : undefined;
+  const setSel = (i: number) => setSelState({ query, resetKey, key: items[i]?.key ?? null });
+  const clearSel = () => {
+    setSelState({ query: '', resetKey, key: null });
+    setDesk(null);
+  };
   // Enter без выбора: при набранном запросе берём первый результат, в «Недавних» — ничего
   const enterTarget = selected ?? (hasQuery ? items[0] : undefined);
 
@@ -135,6 +145,35 @@ export function SearchPanel({ index, recent, desktop, inputRef, onPick, onAdd, o
     listRef.current?.querySelector('.row.selected')?.scrollIntoView({ block: 'nearest' });
   }, [sel]);
 
+  // Раскрытая строка закрывается, когда человек занялся другим: клик мимо неё или Esc
+  const hasSelection = !!selected;
+  useEffect(() => {
+    if (!hasSelection) return;
+    const close = () => {
+      setSelState({ query: '', resetKey, key: null });
+      setDesk(null);
+    };
+    const onDown = (e: PointerEvent) => {
+      const row = listRef.current?.querySelector('.row.selected');
+      if (row && e.target instanceof Node && row.contains(e.target)) return;
+      close();
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      // Esc в поле поиска обрабатывается там (сначала закрывает строку, потом стирает запрос)
+      if (e.target === inputRef.current) return;
+      e.preventDefault();
+      close();
+      inputRef.current?.focus();
+    };
+    document.addEventListener('pointerdown', onDown, true);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onDown, true);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [hasSelection, resetKey, inputRef]);
+
   // продукт из интернета сохраняется в «Мои продукты» в момент выбора
   const [saving, setSaving] = useState<string | null>(null);
   const resolve = async (it: Item): Promise<Food> => {
@@ -142,7 +181,16 @@ export function SearchPanel({ index, recent, desktop, inputRef, onPick, onAdd, o
     const o = it.online;
     setSaving(it.key);
     try {
-      const saved = await saveOffProduct(o.code, { name: o.name, kcal: o.kcal, p: o.p, f: o.f, c: o.c, piece: o.piece, pieceName: o.pieceName });
+      const saved = await saveOffProduct(o.code, {
+        name: o.name,
+        kcal: o.kcal,
+        p: o.p,
+        f: o.f,
+        c: o.c,
+        piece: o.piece,
+        pieceName: o.pieceName,
+        image: o.image,
+      });
       return customToFood(saved);
     } finally {
       setSaving(null);
@@ -162,28 +210,32 @@ export function SearchPanel({ index, recent, desktop, inputRef, onPick, onAdd, o
     const food = await resolve(it);
     onAdd(food, q);
     setQuery('');
-    setSelState({ query: '', i: -1 });
+    clearSel();
     inputRef.current?.focus();
   };
 
   const addNow = async (it: Item) => {
     if (saving) return;
     onAdd(await resolve(it), it.q);
+    clearSel();
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowDown') {
       e.preventDefault();
-      setSel((s) => Math.min(items.length - 1, s + 1));
+      setSel(Math.min(items.length - 1, sel + 1));
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
-      setSel((s) => Math.max(0, s - 1));
+      setSel(Math.max(0, sel - 1));
     } else if (e.key === 'Enter') {
       e.preventDefault();
       if (desktop) addSelected();
       else if (enterTarget) pick(enterTarget);
     } else if (e.key === 'Escape') {
-      if (query) {
+      if (selected) {
+        e.preventDefault();
+        clearSel();
+      } else if (query) {
         e.preventDefault();
         setQuery('');
       } else onBack?.();
@@ -226,12 +278,13 @@ export function SearchPanel({ index, recent, desktop, inputRef, onPick, onAdd, o
         aria-busy={saving === it.key || undefined}
       >
         <button
-          className="row-main"
+          className="row-btn"
           tabIndex={desktop ? -1 : 0}
-          style={{ border: 0, background: 'transparent', padding: 0, textAlign: 'left', minHeight: 44 }}
           onClick={() => (desktop ? setSel(i) : pick(it))}
           onDoubleClick={() => desktop && addNow(it)}
         >
+          <FoodThumb food={o ? { name: o.name, image: o.image } : it.food} />
+          <span className="row-main">
           <span className="row-title">
             <Highlight text={o ? o.title : it.food.name} query={text} />
             {it.food.custom && <span className="tiny muted"> · свой</span>}
@@ -243,6 +296,7 @@ export function SearchPanel({ index, recent, desktop, inputRef, onPick, onAdd, o
             </span>
           )}
           {saving === it.key && <span className="tiny muted">Сохраняем в «Мои продукты»…</span>}
+          </span>
         </button>
         {amount && !isSel && (
           <span className="row-side">
@@ -251,7 +305,7 @@ export function SearchPanel({ index, recent, desktop, inputRef, onPick, onAdd, o
           </span>
         )}
         {isSel && deskQ && (
-          <InlineAdd food={it.food} q={deskQ} text={deskText} onSet={setDeskValue} onAdd={addSelected} inputRef={inputRef} />
+          <InlineAdd food={it.food} q={deskQ} text={deskText} onSet={setDeskValue} onAdd={addSelected} onClose={clearSel} inputRef={inputRef} />
         )}
         {!desktop && showRecentTitle && (
           <button
@@ -359,15 +413,14 @@ export function SearchPanel({ index, recent, desktop, inputRef, onPick, onAdd, o
                 {onlineItems.map((it, i) => renderRow(it, localItems.length + i))}
                 {onlineIncomplete.map((o) => (
                   <div key={o.key} className="row">
-                    <button
-                      className="row-main"
-                      style={{ border: 0, background: 'transparent', padding: 0, textAlign: 'left', minHeight: 44 }}
-                      onClick={() => onCreateCustom(o.name)}
-                    >
-                      <span className="row-title">
-                        <Highlight text={o.title} query={text} />
+                    <button className="row-btn" onClick={() => onCreateCustom(o.name)}>
+                      <FoodThumb food={{ name: o.name, image: o.image }} />
+                      <span className="row-main">
+                        <span className="row-title">
+                          <Highlight text={o.title} query={text} />
+                        </span>
+                        <span className="small muted">{[o.brand, o.pack && `уп. ${o.pack}`].filter(Boolean).join(' · ') || 'Open Food Facts'}</span>
                       </span>
-                      <span className="small muted">{[o.brand, o.pack && `уп. ${o.pack}`].filter(Boolean).join(' · ') || 'Open Food Facts'}</span>
                     </button>
                     <span className="row-side">
                       <span className="tiny muted no-kbju">нет КБЖУ</span>
@@ -416,6 +469,7 @@ function InlineAdd({
   text,
   onSet,
   onAdd,
+  onClose,
   inputRef,
 }: {
   food: Food;
@@ -423,6 +477,7 @@ function InlineAdd({
   text: string;
   onSet: (q: Quantity, text: string) => void;
   onAdd: () => void;
+  onClose: () => void;
   inputRef: RefObject<HTMLInputElement | null>;
 }) {
   const t = forGrams(food, gramsOf(q, food.piece));
@@ -444,6 +499,7 @@ function InlineAdd({
               onAdd();
             } else if (e.key === 'Escape') {
               e.preventDefault();
+              onClose();
               inputRef.current?.focus();
             }
           }}

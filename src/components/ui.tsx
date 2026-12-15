@@ -95,23 +95,32 @@ export function Bar({ value, max, color, thick }: { value: number; max: number; 
 /** Нижняя шторка на телефоне, окно по центру на компьютере. Esc закрывает. */
 export function Sheet({ label, onClose, children }: { label: string; onClose: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
+  // что было в фокусе до открытия (запоминаем при первом рисовании — до того, как поле в шторке возьмёт фокус)
+  const [prev] = useState(() => document.activeElement as HTMLElement | null);
+  const close = useRef(onClose);
   useEffect(() => {
+    close.current = onClose;
+  }, [onClose]);
+  useEffect(() => {
+    // Фокус — внутрь шторки (если её поле ввода не взяло его само). Иначе он остаётся на строке списка,
+    // и после Esc у строки появляется зелёная рамка, будто она выбрана.
+    if (ref.current && !ref.current.contains(document.activeElement)) ref.current.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
-        onClose();
+        close.current();
       }
     };
     window.addEventListener('keydown', onKey);
-    const prev = document.activeElement as HTMLElement | null;
     return () => {
       window.removeEventListener('keydown', onKey);
-      prev?.focus?.();
+      // Фокус возвращаем только в поле ввода (поиск). Строку списка не фокусируем — по той же причине.
+      if (prev?.isConnected && prev.matches('input, textarea')) prev.focus({ preventScroll: true });
     };
-  }, [onClose]);
+  }, [prev]);
   return (
     <div className="overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="sheet" role="dialog" aria-modal="true" aria-label={label} ref={ref}>
+      <div className="sheet" role="dialog" aria-modal="true" aria-label={label} ref={ref} tabIndex={-1}>
         <div className="handle" />
         {children}
       </div>
@@ -126,7 +135,7 @@ export interface ToastData {
 
 export function Toast({ data, onDone }: { data: ToastData; onDone: () => void }) {
   useEffect(() => {
-    const t = setTimeout(onDone, 5000);
+    const t = setTimeout(onDone, 6000);
     return () => clearTimeout(t);
   }, [data, onDone]);
   return (

@@ -11,10 +11,22 @@ export interface SettingRow {
  * Локальная база в IndexedDB. Всё сохраняется сюда сразу,
  * а на сервер уходит потом (этап 2), поэтому приложение работает без интернета.
  */
+/**
+ * Фото товара из Open Food Facts по штрих-коду. Хранится только на устройстве (на сервер не уходит):
+ * url — адрес картинки, null — у товара фото нет (второй раз не спрашиваем).
+ */
+export interface OffImageRow {
+  code: string;
+  url: string | null;
+  /** когда узнали, мс */
+  t: number;
+}
+
 export const db = new Dexie('kalorii') as Dexie & {
   entries: EntityTable<Entry, 'id'>;
   customFoods: EntityTable<CustomFood, 'id'>;
   settings: EntityTable<SettingRow, 'key'>;
+  offImages: EntityTable<OffImageRow, 'code'>;
 };
 
 db.version(1).stores({
@@ -26,6 +38,11 @@ db.version(1).stores({
 // v2: штрих-код у своих продуктов (индекс для мгновенного поиска при сканировании)
 db.version(2).stores({
   customFoods: 'id, updated_at, dirty, barcode',
+});
+
+// v3: фото товаров из Open Food Facts (по штрих-коду), только на этом устройстве
+db.version(3).stores({
+  offImages: 'code',
 });
 
 export const DEFAULT_GOALS: Goals = { kcal: 2200, p: 140, f: 70, c: 250, updated_at: 0, dirty: 0 };

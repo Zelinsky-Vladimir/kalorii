@@ -112,7 +112,13 @@ export default function App() {
 
   const doAdd = async (food: Food, q: Quantity) => {
     const e = await addEntry(date, food, q);
-    setToast({ text: `Добавлено: ${food.name}, ${amountLabel(e)}`, action: { label: 'Отменить', run: () => softDeleteEntry(e.id) } });
+    setToast({ text: `Добавлено: ${food.name} · ${amountLabel(e)}`, action: { label: 'Отменить', run: () => softDeleteEntry(e.id) } });
+  };
+
+  /** Удалить запись (мягко — удаление дойдёт до других устройств) и предложить вернуть её */
+  const deleteEntry = async (entry: Entry) => {
+    await softDeleteEntry(entry.id);
+    setToast({ text: `Запись удалена: ${entry.name}`, action: { label: 'Вернуть', run: () => restoreEntry(entry.id) } });
   };
 
   const openTab = (t: Tab) => {
@@ -176,10 +182,8 @@ export default function App() {
             setEditing(null);
           }}
           onDelete={async () => {
-            const id = editing.id;
-            await softDeleteEntry(id);
+            await deleteEntry(editing);
             setEditing(null);
-            setToast({ text: `Удалено: ${editing.name}`, action: { label: 'Отменить', run: () => restoreEntry(id) } });
           }}
         />
       )}
@@ -262,10 +266,11 @@ export default function App() {
                 onAdd={doAdd}
                 onCreateCustom={createCustom}
                 onScan={() => setScanOpen(true)}
+                resetKey={date}
               />
             </section>
             <section className="d-entries" aria-label="Записи за день">
-              <EntryList entries={entries} onEdit={setEditing} desktop />
+              <EntryList entries={entries} foods={foods} onEdit={setEditing} onDelete={deleteEntry} desktop />
             </section>
           </main>
         ) : tab === 'login' ? (
@@ -308,7 +313,7 @@ export default function App() {
             <DayHeader date={date} setDate={setDate} />
             <SyncLine onLogin={() => openTab('login')} />
             <DaySummary entries={entries} goals={goals} />
-            <EntryList entries={entries} onEdit={setEditing} />
+            <EntryList entries={entries} foods={foods} onEdit={setEditing} onDelete={deleteEntry} />
           </>
         ) : (
           otherScreen

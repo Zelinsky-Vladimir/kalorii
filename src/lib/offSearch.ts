@@ -1,4 +1,4 @@
-import { clean, firstBrand, hasNutrition, nameWithBrand, packageGrams, parseNutriments, pickPiece, toNum } from './barcode.ts';
+import { clean, firstBrand, offImageOf, hasNutrition, nameWithBrand, packageGrams, parseNutriments, pickPiece, toNum } from './barcode.ts';
 
 /*
  * Поиск по всей базе Open Food Facts (search-a-licious, https://search.openfoodfacts.org/docs):
@@ -28,6 +28,8 @@ export interface OnlineFood {
   pieceName?: string;
   /** размер упаковки для подписи: «1 кг», «500 мл», «5 × 50 г» */
   pack?: string;
+  /** фото упаковки */
+  image?: string;
 }
 
 export const OFF_SEARCH_URL = 'https://search.openfoodfacts.org/search';
@@ -42,6 +44,8 @@ export const OFF_SEARCH_FIELDS = [
   'product_quantity_unit',
   'serving_quantity',
   'nutriments',
+  'image_front_thumb_url',
+  'image_front_small_url',
 ].join(',');
 export const OFF_PAGE_SIZE = 24;
 
@@ -98,6 +102,7 @@ export function parseOffHit(hit: unknown): OnlineFood | null {
   const nutr = parseNutriments(p.nutriments);
   const complete = hasNutrition(nutr);
   const { piece, pieceName } = pickPiece(p);
+  const image = offImageOf(p);
   return {
     source: 'off',
     key: `off:${code}`,
@@ -113,6 +118,7 @@ export function parseOffHit(hit: unknown): OnlineFood | null {
     piece,
     pieceName: piece ? pieceName : undefined,
     pack: packLabel(p),
+    ...(image ? { image } : {}),
   };
 }
 

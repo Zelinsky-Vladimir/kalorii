@@ -1,7 +1,9 @@
-import type { Entry, Goals } from '../types';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { Entry, Food, Goals } from '../types';
 import { addDays, daySubtitle, dayTitle } from '../lib/dates';
 import { amountLabel, fmt1, fmtInt, fmtKcal, forGrams, sumEntries } from '../lib/nutrition';
 import { Bar, Icon } from '../components/ui';
+import { FoodThumb, type ThumbFood } from '../components/FoodThumb';
 
 export function DayHeader({ date, setDate }: { date: string; setDate: (d: string) => void }) {
   return (
@@ -134,8 +136,23 @@ export function DayOverview({ entries, goals }: { entries: Entry[]; goals: Goals
   );
 }
 
-export function EntryList({ entries, onEdit, desktop }: { entries: Entry[]; onEdit: (e: Entry) => void; desktop?: boolean }) {
+export function EntryList({
+  entries,
+  foods,
+  onEdit,
+  onDelete,
+  desktop,
+}: {
+  entries: Entry[];
+  /** встроенные и свои продукты: по ним выбирается картинка */
+  foods: Food[];
+  onEdit: (e: Entry) => void;
+  /** удалить сразу (без вопроса — вернуть можно из всплывающей подсказки) */
+  onDelete: (e: Entry) => void;
+  desktop?: boolean;
+}) {
   const t = sumEntries(entries);
+  const byId = useMemo(() => new Map(foods.map((f) => [f.id, f])), [foods]);
   return (
     <>
       <div className="section-head">
@@ -150,26 +167,139 @@ export function EntryList({ entries, onEdit, desktop }: { entries: Entry[]; onEd
             Пока пусто. {desktop ? 'Найдите продукт слева.' : 'Нажмите «Добавить продукт» внизу.'}
           </div>
         )}
-        {entries.map((e) => {
-          const x = forGrams(e, e.grams);
-          return (
-            <button key={e.id} className="row" onClick={() => onEdit(e)}>
-              <span className="row-main">
-                <span className="row-title">{e.name}</span>
-                <span className="small muted">{amountLabel(e)}</span>
-              </span>
-              <span className="row-side">
-                <span style={{ fontSize: 15, fontWeight: 600 }}>
-                  {fmtKcal(x.kcal)} <span className="muted" style={{ fontWeight: 400 }}>ккал</span>
-                </span>
-                <span className="tiny muted">
-                  Б {fmt1(x.p)} · Ж {fmt1(x.f)} · У {fmt1(x.c)}
-                </span>
-              </span>
-            </button>
-          );
-        })}
+        {entries.map((e) => (
+          <EntryRow
+            key={e.id}
+            e={e}
+            food={(e.foodId && byId.get(e.foodId)) || { id: e.foodId, name: e.name }}
+            desktop={!!desktop}
+            onEdit={onEdit}
+            onDelete={onDelete}
+          />
+        ))}
       </div>
     </>
+  );
+}
+
+/** ширина красной кнопки «Удалить», которая открывается свайпом влево (телефон) */
+const SWIPE_ACTION = 96;
+
+/**
+ * Строка записи: нажатие — изменить количество; корзина справа — удалить сразу.
+ * На телефоне строку можно смахнуть влево — откроется красная кнопка «Удалить».
+ */
+function EntryRow({
+  e,
+  food,
+  desktop,
+  onEdit,
+  onDelete,
+}: {
+  e: Entry;
+  food: ThumbFood;
+  desktop: boolean;
+  onEdit: (e: Entry) => void;
+  onDelete: (e: Entry) => void;
+}) {
+  const x = forGrams(e, e.grams);
+  const [dx, setDx] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const open = dx <= -SWIPE_ACTION / 2 && !dragging;
+  const ref = useRef<HTMLDivElement>(null);
+  const touch = useRef<{ x: number; y: number; base: number; dir?: 'h' | 'v'; moved: boolean } | null>(null);
+  const swiped = useRef(false);
+
+  // открытая кнопка закрывается касанием в любом другом месте
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (ev: PointerEvent) => {
+      if (ev.target instanceof Node && ref.current?.contains(ev.target)) return;
+      setDx(0);
+    };
+    document.addEventListener('pointerdown', onDown, true);
+    return () => document.removeEventListener('pointerdown', onDown, true);
+  }, [open]);
+
+  const swipe = desktop
+    ? {}
+    : {
+        onTouchStart: (ev: React.TouchEvent) => {
+          const p = ev.touches[0];
+          touch.current = { x: p.clientX, y: p.clientY, base: dx, moved: false };
+        },
+        onTouchMove: (ev: React.TouchEvent) => {
+          const t = touch.current;
+          if (!t) return;
+          const p = ev.touches[0];
+          const ddx = p.clientX - t.x;
+          const ddy = p.clientY - t.y;
+          if (!t.dir) {
+            if (Math.abs(ddx) > 8 && Math.abs(ddx) > Math.abs(ddy)) t.dir = 'h';
+            else if (Math.abs(ddy) > 8) t.dir = 'v';
+            else return;
+          }
+          if (t.dir !== 'h') return;
+          t.moved = true;
+          setDragging(true);
+          setDx(Math.max(-SWIPE_ACTION * 1.25, Math.min(0, t.base + ddx)));
+        },
+        onTouchEnd: () => {
+          const t = touch.current;
+          touch.current = null;
+          if (!t?.moved) return;
+          swiped.current = true;
+          setDragging(false);
+          setDx((d) => (d < -SWIPE_ACTION / 2 ? -SWIPE_ACTION : 0));
+        },
+      };
+
+  const del = () => {
+    setDx(0);
+    onDelete(e);
+  };
+
+  return (
+    <div className={`entry${desktop ? '' : ' entry-m'}`} ref={ref}>
+      {!desktop && (
+        <button className="entry-swipe-del" tabIndex={open ? 0 : -1} aria-hidden={!open} onClick={del}>
+          Удалить
+        </button>
+      )}
+      <div
+        className="row entry-row"
+        style={dx ? { transform: `translateX(${dx}px)`, transition: dragging ? 'none' : undefined } : undefined}
+        {...swipe}
+      >
+        <button
+          className="row-btn"
+          onClick={() => {
+            if (swiped.current) {
+              swiped.current = false;
+              return;
+            }
+            if (dx) return setDx(0);
+            onEdit(e);
+          }}
+        >
+          <FoodThumb food={food} />
+          <span className="row-main">
+            <span className="row-title">{e.name}</span>
+            <span className="small muted">{amountLabel(e)}</span>
+          </span>
+          <span className="row-side">
+            <span style={{ fontSize: 15, fontWeight: 600 }}>
+              {fmtKcal(x.kcal)} <span className="muted" style={{ fontWeight: 400 }}>ккал</span>
+            </span>
+            <span className="tiny muted">
+              Б {fmt1(x.p)} · Ж {fmt1(x.f)} · У {fmt1(x.c)}
+            </span>
+          </span>
+        </button>
+        <button className="entry-del" aria-label="Удалить" title="Удалить" onClick={del}>
+          <Icon name="trash" size={18} />
+        </button>
+      </div>
+    </div>
   );
 }

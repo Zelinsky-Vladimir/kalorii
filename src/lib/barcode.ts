@@ -26,7 +26,26 @@ export function barcodeVariants(code: string): string[] {
 }
 
 export const OFF_FIELDS =
-  'product_name,product_name_ru,product_name_uk,brands,quantity,product_quantity,serving_quantity,nutriments';
+  'product_name,product_name_ru,product_name_uk,brands,quantity,product_quantity,serving_quantity,nutriments,image_front_thumb_url,image_front_small_url';
+
+/** Только фото товара (для своих продуктов со штрих-кодом, у которых фото ещё нет) */
+export function offImageUrl(code: string): string {
+  return `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}?fields=image_front_thumb_url,image_front_small_url`;
+}
+
+/**
+ * Фото упаковки из ответа Open Food Facts: маленькое (100 px), иначе 200 px.
+ * Только https-адреса с серверов картинок Open Food Facts.
+ */
+export function offImageOf(p: unknown): string | undefined {
+  if (!p || typeof p !== 'object') return undefined;
+  const o = p as Record<string, unknown>;
+  for (const k of ['image_front_thumb_url', 'image_front_small_url']) {
+    const u = clean(o[k]);
+    if (/^https:\/\/images\.openfoodfacts\.(org|net)\//.test(u)) return u;
+  }
+  return undefined;
+}
 
 export function offProductUrl(code: string): string {
   return `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}?fields=${OFF_FIELDS}`;
@@ -43,10 +62,12 @@ export interface ProductData {
   piece?: number;
   /** «порция» или «уп.» */
   pieceName?: string;
+  /** фото упаковки (Open Food Facts) */
+  image?: string;
 }
 
 export type OffResult =
-  | { status: 'found'; product: Required<Pick<ProductData, 'name' | 'kcal' | 'p' | 'f' | 'c'>> & Pick<ProductData, 'piece' | 'pieceName'> }
+  | { status: 'found'; product: Required<Pick<ProductData, 'name' | 'kcal' | 'p' | 'f' | 'c'>> & Pick<ProductData, 'piece' | 'pieceName' | 'image'> }
   | { status: 'incomplete'; product: ProductData }
   | { status: 'not_found' };
 
@@ -127,10 +148,12 @@ export function parseOffResponse(json: unknown): OffResult {
   const p = body.product;
   const nutr = parseNutriments(p.nutriments);
   const { piece, pieceName } = pickPiece(p);
-  const product: ProductData = { name: productName(p), ...nutr, piece, pieceName };
+  const image = offImageOf(p);
+  const img = image ? { image } : {};
+  const product: ProductData = { name: productName(p), ...nutr, piece, pieceName, ...img };
 
   if (product.name && hasNutrition(nutr)) {
-    return { status: 'found', product: { name: product.name, ...nutr, piece, pieceName } };
+    return { status: 'found', product: { name: product.name, ...nutr, piece, pieceName, ...img } };
   }
   return { status: 'incomplete', product };
 }
