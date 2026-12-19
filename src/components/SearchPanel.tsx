@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import type { Food, Quantity } from '../types';
-import { customToFood, useFoodUsage, type RecentItem } from '../lib/data';
-import { defaultQuantity, fmt1, fmtInt, fmtKcal, forGrams, gramsOf, parseNum } from '../lib/nutrition';
+import { canFavorite, customToFood, toggleFavorite, useFavorites, useFoodUsage, type RecentItem } from '../lib/data';
+import { defaultQuantity, fitQuantity, fmt1, fmtInt, fmtKcal, forGrams, gramsOf, parseNum, quantityLabel } from '../lib/nutrition';
+import { noGrams, portionKind, storedToPortion, unitName, unitWord } from '../lib/portion';
 import { search, type IndexedFood } from '../lib/search';
 import { normalizeBarcode } from '../lib/barcode';
 import { saveOffProduct } from '../lib/barcodeLookup';
 import type { OnlineFood } from '../lib/offSearch';
 import { offSource, useOnlineSearch } from '../lib/onlineSearch';
 import { amountText, fallbackHint, parseQuantityQuery, quantityFor, type ParsedAmount } from '../lib/quantityQuery';
-import { Highlight, Icon } from './ui';
+import { Highlight, Icon, StarButton } from './ui';
 
 interface Props {
   index: IndexedFood[];
@@ -38,12 +39,21 @@ interface Item {
 }
 
 const NOTE_SAVED = 'Сохранили на устройстве — в следующий раз найдётся сразу, даже без интернета';
+/** сколько «Недавних» показать */
+const RECENT_MAX = 20;
 /** сколько продуктов из интернета показать сразу */
 const ONLINE_FIRST = 8;
 
-function qtyText(food: Food, q: Quantity) {
-  const g = gramsOf(q, food.piece);
-  return q.unit === 'piece' ? `${fmt1(q.value)} ${food.pieceName ?? 'шт'} · ${fmtInt(g)} г` : `${fmtInt(g)} г`;
+const qtyText = quantityLabel;
+
+/** Строка под названием в результатах поиска: «157 ккал на 100 г · 1 шт = 60 г» или «550 ккал за порцию» */
+function foodLine(food: Food): string {
+  const kind = portionKind(food.pieceName);
+  if (kind) {
+    const v = storedToPortion(food);
+    return `${fmtKcal(v.kcal)} ккал за порцию${kind === 'weighed' && food.piece ? ` · ${fmtInt(food.piece)} г` : ''}`;
+  }
+  return `${fmtKcal(food.kcal)} ккал на 100 г${food.piece ? ` · 1 ${unitName(food.pieceName)} = ${fmtInt(food.piece)} г` : ''}`;
 }
 
 /** Продукт из интернета как обычный продукт (пока не сохранён) */
@@ -56,7 +66,7 @@ function itemFor(food: Food, amount: ParsedAmount | undefined, last?: Quantity) 
     const { q, fallback } = quantityFor(food, amount);
     return { food, q, fallback };
   }
-  return { food, q: last ?? defaultQuantity(food), fallback: false };
+  return { food, q: last ? fitQuantity(food, last) : defaultQuantity(food), fallback: false };
 }
 
 function Macros({ x }: { x: { kcal: number; p: number; f: number; c: number } }) {
@@ -87,11 +97,37 @@ export function SearchPanel({ index, recent, desktop, inputRef, onPick, onAdd, o
   const amount = parsed.amount;
   const hasQuery = !!query.trim();
 
+  // Избранное: над «Недавними», пока поиск пуст. Количество — как в последний раз (или обычное для продукта).
+  // Чаще съедаемое — выше. В «Недавних» избранное не повторяется.
+  const favorites = useFavorites();
+  const favIds = useMemo(() => new Set(favorites.map((x) => x.id)), [favorites]);
+  const favItems: Item[] = useMemo(() => {
+    if (hasQuery || !favorites.length) return [];
+    const byId = new Map(index.map((i) => [i.food.id, i.food]));
+    const last = new Map(recent.map((r) => [r.food.id, r.quantity]));
+    return favorites
+      .flatMap((x) => {
+        const food = byId.get(x.id);
+        if (!food) return [];
+        const q = last.get(food.id);
+        return [{ key: food.id, food, q: q ? fitQuantity(food, q) : defaultQuantity(food), fallback: false }];
+      })
+      .sort((a, b) => (usage.get(b.food.id) ?? 0) - (usage.get(a.food.id) ?? 0) || a.food.name.localeCompare(b.food.name, 'ru'));
+  }, [hasQuery, favorites, index, recent, usage]);
+
   const localItems: Item[] = useMemo(() => {
-    if (!hasQuery) return recent.map((r) => ({ key: r.food.id, food: r.food, q: r.quantity, fallback: false }));
+    if (!hasQuery)
+      return [
+        ...favItems,
+        ...recent
+          .filter((r) => !favIds.has(r.food.id))
+          .slice(0, RECENT_MAX)
+          .map((r) => ({ key: r.food.id, food: r.food, q: fitQuantity(r.food, r.quantity), fallback: false })),
+      ];
     const last = new Map(recent.map((r) => [r.food.id, r.quantity]));
     return search(index, text, 20, usage).map((food) => ({ key: food.id, ...itemFor(food, amount, last.get(food.id)) }));
-  }, [hasQuery, text, amount, index, recent, usage]);
+  }, [hasQuery, text, amount, index, recent, usage, favItems, favIds]);
+  const favCount = favItems.length;
 
   // поиск по миру: Open Food Facts
   const online = useOnlineSearch(hasQuery ? text : '', offSource);
@@ -261,9 +297,7 @@ export function SearchPanel({ index, recent, desktop, inputRef, onPick, onAdd, o
       sub = <span className="small muted">{`${qtyText(it.food, it.q)} · ${fmtKcal(kcalNow)} ккал`}</span>;
     } else {
       sub = (
-        <span className="small muted">
-          {`${fmtKcal(it.food.kcal)} ккал на 100 г${it.food.piece ? ` · 1 ${it.food.pieceName ?? 'шт'} = ${fmtInt(it.food.piece)} г` : ''}`}
-        </span>
+        <span className="small muted">{foodLine(it.food)}</span>
       );
     }
     return (
@@ -302,7 +336,20 @@ export function SearchPanel({ index, recent, desktop, inputRef, onPick, onAdd, o
           </span>
         )}
         {isSel && deskQ && (
-          <InlineAdd food={it.food} q={deskQ} text={deskText} onSet={setDeskValue} onAdd={addSelected} onClose={clearSel} inputRef={inputRef} />
+          <InlineAdd
+            food={it.food}
+            q={deskQ}
+            text={deskText}
+            onSet={setDeskValue}
+            onAdd={addSelected}
+            onClose={clearSel}
+            inputRef={inputRef}
+            star={
+              canFavorite(it.food) && (
+                <StarButton on={favIds.has(it.food.id)} name={it.food.name} onToggle={() => toggleFavorite(it.food)} />
+              )
+            }
+          />
         )}
         {!desktop && showRecentTitle && (
           <button
@@ -362,12 +409,6 @@ export function SearchPanel({ index, recent, desktop, inputRef, onPick, onAdd, o
         </label>
       </div>
 
-      {showRecentTitle && (
-        <div className="section-head">
-          <h2>Недавние</h2>
-          {!desktop && localItems.length > 0 && <span className="small muted">«+» добавит как в прошлый раз</span>}
-        </div>
-      )}
       {!showRecentTitle &&
         (amount ? (
           <p className="query-amount small muted">
@@ -378,16 +419,35 @@ export function SearchPanel({ index, recent, desktop, inputRef, onPick, onAdd, o
         ))}
 
       <div className="search-results" ref={listRef}>
-        {localItems.length > 0 && (
-          <div className="list" role="listbox" aria-label={hasQuery ? 'Свои и базовые продукты' : 'Недавние продукты'}>
+        {hasQuery && localItems.length > 0 && (
+          <div className="list" role="listbox" aria-label="Свои и базовые продукты">
             {localItems.map((it, i) => renderRow(it, i))}
           </div>
         )}
 
-        {!hasQuery && localItems.length === 0 && (
-          <div className="list">
-            <div className="empty">Здесь появятся продукты, которые вы добавляли. Начните с поиска.</div>
-          </div>
+        {!hasQuery && favCount > 0 && (
+          <>
+            <div className="section-head">
+              <h2>Избранное</h2>
+              {!desktop && <span className="small muted">«+» добавит как в прошлый раз</span>}
+            </div>
+            <div className="list" role="listbox" aria-label="Избранное">
+              {localItems.slice(0, favCount).map((it, i) => renderRow(it, i))}
+            </div>
+          </>
+        )}
+
+        {!hasQuery && (localItems.length > favCount || favCount === 0) && (
+          <>
+            <div className="section-head">
+              <h2>Недавние</h2>
+              {!desktop && !favCount && localItems.length > 0 && <span className="small muted">«+» добавит как в прошлый раз</span>}
+            </div>
+            <div className="list" role="listbox" aria-label="Недавние продукты">
+              {localItems.slice(favCount).map((it, i) => renderRow(it, favCount + i))}
+              {localItems.length === 0 && <div className="empty">Здесь появятся продукты, которые вы добавляли. Начните с поиска.</div>}
+            </div>
+          </>
         )}
 
         {hasQuery && online.status !== 'idle' && (
@@ -467,10 +527,13 @@ function InlineAdd({
   onAdd,
   onClose,
   inputRef,
+  star,
 }: {
   food: Food;
   q: Quantity;
   text: string;
+  /** звёздочка «в избранное» */
+  star?: ReactNode;
   onSet: (q: Quantity, text: string) => void;
   onAdd: () => void;
   onClose: () => void;
@@ -500,7 +563,9 @@ function InlineAdd({
             }
           }}
         />
-        {food.piece ? (
+        {food.piece && noGrams(food.pieceName) ? (
+          <span className="muted small">{unitWord(q.value, food.pieceName)}</span>
+        ) : food.piece ? (
           <select
             aria-label="Единицы"
             value={q.unit}
@@ -511,7 +576,7 @@ function InlineAdd({
               onSet({ unit, value }, String(value).replace('.', ','));
             }}
           >
-            <option value="piece">{food.pieceName ?? 'шт'}</option>
+            <option value="piece">{unitName(food.pieceName)}</option>
             <option value="g">г</option>
           </select>
         ) : (
@@ -526,6 +591,7 @@ function InlineAdd({
         </span>
       </span>
       <span style={{ flex: 1 }} />
+      {star}
       <button className="btn btn-primary" style={{ height: 44, fontSize: 15 }} onClick={onAdd}>
         Добавить
       </button>

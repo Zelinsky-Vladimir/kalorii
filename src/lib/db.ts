@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie';
-import type { CustomFood, Entry, Goals } from '../types';
+import type { CustomFood, Entry, Favorite, Goals } from '../types';
 
 /** Одна строка таблицы settings: цели, служебные отметки синхронизации и т. п. */
 export interface SettingRow {
@@ -14,6 +14,7 @@ export interface SettingRow {
 export const db = new Dexie('kalorii') as Dexie & {
   entries: EntityTable<Entry, 'id'>;
   customFoods: EntityTable<CustomFood, 'id'>;
+  favorites: EntityTable<Favorite, 'id'>;
   settings: EntityTable<SettingRow, 'key'>;
 };
 
@@ -36,6 +37,11 @@ db.version(3).stores({
 // v4: картинки убраны из приложения — таблица фото больше не нужна, удаляем её
 db.version(4).stores({
   offImages: null,
+});
+
+// v5: избранные продукты
+db.version(5).stores({
+  favorites: 'id, updated_at, dirty',
 });
 
 export const DEFAULT_GOALS: Goals = { kcal: 2200, p: 140, f: 70, c: 250, updated_at: 0, dirty: 0 };

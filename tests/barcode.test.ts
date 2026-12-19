@@ -105,3 +105,28 @@ test('порция заметно меньше упаковки: «штука» 
   const bar = parseOffResponse({ status: 1, product: { ...base.product, product_quantity: 50, serving_quantity: 50 } });
   assert.ok(bar.status === 'found' && bar.product.piece === 50 && bar.product.pieceName === 'уп.');
 });
+
+test('HTML-сущности в названиях Open Food Facts', async () => {
+  const { decodeEntities, hasEntities } = await import('../src/lib/barcode.ts');
+  assert.equal(
+    decodeEntities('Сир кисломолочний &quot;Яготинський&quot;, 5% жиру'),
+    'Сир кисломолочний "Яготинський", 5% жиру',
+  );
+  assert.equal(decodeEntities('M&amp;M&#39;s &lt;mini&gt; &apos;x&apos;'), "M&M's <mini> 'x'");
+  assert.equal(decodeEntities('&#x41;&#1071;&#X44;'), 'AЯD');
+  assert.equal(decodeEntities('&amp;quot;'), '&quot;'); // один проход
+  assert.equal(decodeEntities('Хлеб & масло &unknown;'), 'Хлеб & масло &unknown;');
+  assert.ok(hasEntities('a &quot;b&quot;'));
+  assert.equal(hasEntities('Хлеб & масло'), false);
+
+  const r = parseOffResponse({
+    status: 1,
+    product: {
+      product_name: 'Сир кисломолочний &quot;Яготинський&quot;',
+      brands: 'Яготинське &amp; Ко',
+      nutriments: { 'energy-kcal_100g': 121, proteins_100g: 16, fat_100g: 5, carbohydrates_100g: 3 },
+    },
+  });
+  assert.equal(r.status, 'found');
+  assert.equal(r.status === 'found' && r.product.name, 'Сир кисломолочний "Яготинський" (Яготинське & Ко)');
+});

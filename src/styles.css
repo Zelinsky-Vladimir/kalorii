@@ -18,6 +18,7 @@
   --f: #e07a0c;
   --c: #8e5ce6;
   --danger: #d0392b;
+  --star: #d08a00;
   --danger-line: #f0c4bf;
   --border: #d3d8df;
   --dock-bg: rgba(241, 243, 246, 0.94);
@@ -61,6 +62,7 @@
   --f: #ffb35c;
   --c: #c59bff;
   --danger: #ff8a80;
+  --star: #f2be3d;
   --danger-line: #5a2a2a;
   --border: #3a404b;
   --dock-bg: rgba(14, 16, 20, 0.96);
@@ -93,6 +95,7 @@ h1, h2, h3, p { margin: 0; }
 .btn-outline { background: transparent; border: 1px solid var(--line2); }
 .btn-danger { background: transparent; border: 1px solid var(--danger-line); color: var(--danger); }
 .btn-block { width: 100%; }
+.btn-accent-soft { background: var(--acc-bg); color: var(--acc-text); font-weight: 700; }
 .btn-lg { height: 56px; font-size: 17px; border-radius: 18px; }
 .btn:disabled { opacity: 0.45; cursor: default; }
 .icon-btn { width: 44px; height: 44px; flex-shrink: 0; border: 0; border-radius: 14px; background: var(--s1); display: inline-flex; align-items: center; justify-content: center; }
@@ -151,7 +154,7 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 .qty input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; text-align: right; font-size: 26px; font-weight: 800; }
 .qty .unit { font-size: 16px; color: var(--muted); flex-shrink: 0; min-width: 44px; }
 .chips { display: flex; gap: 8px; }
-.chips button { flex: 1; height: 40px; border: 1px solid var(--line2); border-radius: 12px; background: transparent; font-size: 14px; font-weight: 600; }
+.chips button { flex: 1; min-width: 0; padding: 0 4px; white-space: nowrap; height: 40px; border: 1px solid var(--line2); border-radius: 12px; background: transparent; font-size: 14px; font-weight: 600; }
 .result { padding: 14px 16px; border-radius: 18px; background: var(--bg); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .result .kcal { font-size: 30px; }
 .macro-lines { display: flex; flex-direction: column; gap: 3px; font-size: 14px; text-align: right; }
@@ -163,6 +166,14 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 .sheet .handle { width: 40px; height: 5px; border-radius: 3px; background: var(--border); align-self: center; }
 .sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .sheet-head h2 { font-size: 22px; }
+.sheet-tools { display: flex; gap: 8px; flex-shrink: 0; }
+.repeat-btn { height: 54px; }
+.sheet-sep { display: flex; align-items: center; gap: 10px; margin: 2px 0 -4px; }
+.sheet-sep::before, .sheet-sep::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+/* звёздочка «в избранное» */
+.star-btn { color: var(--muted2); }
+.star-btn.on { color: var(--star); }
+.row .star-btn { width: 40px; height: 40px; background: transparent; }
 @media (min-width: 900px) {
   .overlay { align-items: center; }
   .sheet { border-radius: 24px; padding-bottom: 20px; }
@@ -253,6 +264,8 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 .d-add { grid-area: add; min-width: 0; display: flex; flex-direction: column; gap: 12px; position: sticky; top: 16px; max-height: calc(100vh - 32px); }
 .d-add > .list { overflow-y: auto; min-height: 0; }
 .d-add .section-head { margin: 8px 4px 0; }
+.d-add .search-results > .section-head { margin: 18px 4px 8px; }
+.d-add .search-results > .section-head:first-child { margin-top: 4px; }
 /* в узкой колонке: количество и «Добавить» в одной строке, калории и БЖУ под ними */
 .d-add { container-type: inline-size; }
 @container (max-width: 480px) {
@@ -387,6 +400,12 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 .pf-macros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .pf-macros .pf-num .input { padding: 0 30px 0 12px; }
 .pf-macros .pf-unit { right: 12px; }
+.pf-macros .pf-num.no-unit .input { padding: 0 12px; }
+/* вес порции — по желанию, поэтому поле скромнее */
+.pf-weight { gap: 6px; }
+.pf-weight .pf-num .input { height: 48px; font-size: 18px; }
+.pf-weight .pf-num .input::placeholder { font-size: 16px; font-weight: 500; }
+.pf-opt { font-weight: 500; color: var(--muted2); }
 .input[aria-invalid='true'] { border-color: var(--danger); }
 .pf-err { color: var(--danger); font-size: 14px; font-weight: 500; }
 .pf-hint { color: var(--muted); font-size: 14px; font-weight: 500; }

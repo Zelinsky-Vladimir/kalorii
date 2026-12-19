@@ -59,6 +59,14 @@ export interface CustomFood extends Syncable, Per100 {
   origin?: 'user' | 'off';
 }
 
+/**
+ * Избранный продукт. id — id продукта (встроенного из foods.json или своего),
+ * name — название на случай, если продукт на этом устройстве ещё не появился.
+ */
+export interface Favorite extends Syncable {
+  name: string;
+}
+
 export interface Goals extends Per100 {
   updated_at: number;
   dirty: 0 | 1;

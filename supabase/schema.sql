@@ -129,3 +129,40 @@ begin
     alter publication supabase_realtime add table public.goals;
   end if;
 end $$;
+
+-- =====================================================================
+-- Избранные продукты (добавлено позже). Безопасно запускать повторно.
+-- Пока этой таблицы нет, приложение хранит избранное только на устройстве.
+-- =====================================================================
+create table if not exists public.favorites (
+  user_id           uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  food_id           text not null,             -- id продукта: встроенного или своего
+  name              text not null,
+  updated_at        bigint not null,
+  deleted_at        bigint,                    -- убрали из избранного
+  server_updated_at timestamptz not null default now(),
+  primary key (user_id, food_id)
+);
+create index if not exists favorites_user_sync on public.favorites (user_id, server_updated_at);
+
+drop trigger if exists favorites_before_write on public.favorites;
+create trigger favorites_before_write before insert or update on public.favorites
+  for each row execute function public.kalorii_before_write();
+
+alter table public.favorites enable row level security;
+
+drop policy if exists "own rows" on public.favorites;
+create policy "own rows" on public.favorites
+  for all to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
+
+revoke all on public.favorites from anon;
+grant select, insert, update on public.favorites to authenticated;
+
+do $$
+begin
+  if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and tablename = 'favorites') then
+    alter publication supabase_realtime add table public.favorites;
+  end if;
+end $$;

@@ -64,6 +64,42 @@ export function Icon({ name, size = 22, stroke = 2 }: { name: IconName; size?: n
   );
 }
 
+const STAR = 'M12 3.6l2.55 5.2 5.7.83-4.13 4.02.98 5.68L12 16.65l-5.1 2.68.98-5.68-4.13-4.02 5.7-.83z';
+
+/** Звёздочка «в избранное». Залитая — продукт в избранном. */
+export function StarButton({
+  on,
+  name,
+  onToggle,
+  className = '',
+  size = 20,
+}: {
+  on: boolean;
+  name: string;
+  onToggle: () => void;
+  className?: string;
+  size?: number;
+}) {
+  const label = on ? `Убрать из избранного: ${name}` : `В избранное: ${name}`;
+  return (
+    <button
+      type="button"
+      className={`icon-btn ghost star-btn${on ? ' on' : ''}${className ? ` ${className}` : ''}`}
+      aria-pressed={on}
+      aria-label={label}
+      title={on ? 'Убрать из избранного' : 'В избранное'}
+      onClick={(e) => {
+        e.stopPropagation();
+        onToggle();
+      }}
+    >
+      <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+        <path d={STAR} fill={on ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={2} strokeLinejoin="round" />
+      </svg>
+    </button>
+  );
+}
+
 export function Logo({ size = 28 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">

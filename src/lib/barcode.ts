@@ -55,7 +55,27 @@ export const toNum = (x: unknown): number | undefined => {
   return Number.isFinite(n) && n >= 0 ? n : undefined;
 };
 const r1 = (n: number) => Math.round(n * 10) / 10;
-export const clean = (s: unknown) => (typeof s === 'string' ? s.replace(/\s+/g, ' ').trim() : '');
+
+const NAMED: Record<string, string> = { quot: '"', amp: '&', apos: "'", lt: '<', gt: '>', nbsp: ' ' };
+const ENTITY = /&(#\d+|#x[0-9a-f]+|quot|amp|apos|lt|gt|nbsp);/gi;
+
+/**
+ * HTML-сущности в тексте → обычные символы: «&quot;Яготинський&quot;» → «"Яготинський"».
+ * Open Food Facts иногда отдаёт названия так. Один проход: «&amp;quot;» → «&quot;», а не «"».
+ */
+export function decodeEntities(s: string): string {
+  return s.replace(ENTITY, (m, body: string) => {
+    const b = body.toLowerCase();
+    if (b[0] !== '#') return NAMED[b] ?? m;
+    const code = b[1] === 'x' ? parseInt(b.slice(2), 16) : parseInt(b.slice(1), 10);
+    return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : m;
+  });
+}
+
+/** Есть ли в тексте HTML-сущности */
+export const hasEntities = (s: string) => new RegExp(ENTITY.source, 'i').test(s);
+
+export const clean = (s: unknown) => (typeof s === 'string' ? decodeEntities(s).replace(/\s+/g, ' ').trim() : '');
 
 /** Первый бренд: «Бренд, Другой» или ['xx:Бренд'] (так отдаёт поиск Open Food Facts) → «Бренд» */
 export function firstBrand(brands: unknown): string {

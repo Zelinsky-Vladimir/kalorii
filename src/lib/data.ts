@@ -1,9 +1,10 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useMemo } from 'react';
 import baseFoods from '../data/foods.json';
-import type { CustomFood, Entry, Food, Goals, Quantity } from '../types';
+import type { CustomFood, Entry, Favorite, Food, Goals, Quantity } from '../types';
+import { decodeEntities, hasEntities } from './barcode';
 import { db, DEFAULT_GOALS, newId } from './db';
-import { gramsOf } from './nutrition';
+import { fitQuantity, gramsOf } from './nutrition';
 import { buildIndex } from './search';
 
 const BASE: Food[] = baseFoods as Food[];
@@ -134,7 +135,8 @@ export function useFoodUsage(): Map<string, number> {
 /** Добавить запись в дневник. Значения на 100 г копируются в запись, чтобы история не менялась. */
 export async function addEntry(date: string, food: Food, quantity: Quantity): Promise<Entry> {
   // штуки без веса штуки посчитать нельзя — подстрахуемся
-  const q: Quantity = quantity.unit === 'piece' && !food.piece ? { unit: 'g', value: 100 } : quantity;
+  // штуки без веса штуки посчитать нельзя, у порции без веса нет граммов — подстрахуемся
+  const q = fitQuantity(food, quantity);
   const now = Date.now();
   const piece = q.unit === 'piece';
   const entry: Entry = {
@@ -190,4 +192,51 @@ export async function saveCustomFood(data: Omit<CustomFood, 'id' | 'updated_at' 
 export async function softDeleteCustomFood(id: string): Promise<void> {
   const now = Date.now();
   await db.customFoods.update(id, { deleted_at: now, updated_at: now, dirty: 1 });
+}
+
+/* ---------------------- избранное ---------------------- */
+
+/** Избранные продукты (без убранных) */
+export function useFavorites(): Favorite[] {
+  return useLiveQuery(async () => (await db.favorites.toArray()).filter((x) => x.deleted_at == null), []) ?? [];
+}
+
+/** id избранных продуктов — чтобы рисовать звёздочку */
+export function useFavoriteIds(): Set<string> {
+  const favs = useFavorites();
+  return useMemo(() => new Set(favs.map((x) => x.id)), [favs]);
+}
+
+/** Можно ли продукт добавить в избранное: нужен настоящий id (не «запись без продукта») */
+export const canFavorite = (food: Pick<Food, 'id'> | null | undefined) => !!food && !food.id.startsWith('entry:') && !food.id.startsWith('off:');
+
+/** Звёздочка: добавить в избранное или убрать (мягко — чтобы дошло до других устройств) */
+export async function toggleFavorite(food: Pick<Food, 'id' | 'name'>): Promise<boolean> {
+  const now = Date.now();
+  const cur = await db.favorites.get(food.id);
+  const on = !cur || cur.deleted_at != null;
+  await db.favorites.put({ id: food.id, name: food.name, updated_at: now, deleted_at: on ? null : now, dirty: 1 });
+  return on;
+}
+
+/* ---------------------- починка названий ---------------------- */
+
+/**
+ * Названия, сохранённые с HTML-сущностями (из Open Food Facts до исправления): «&quot;Яготинський&quot;» →
+ * «"Яготинський"». Исправляем прямо в базе (и отправляем исправление на другие устройства).
+ * Проверка быстрая: ищем «&», так что можно звать после каждой синхронизации.
+ */
+export async function fixEscapedNames(): Promise<number> {
+  const now = Date.now();
+  let fixed = 0;
+  await db.transaction('rw', [db.entries, db.customFoods, db.favorites], async () => {
+    for (const table of [db.entries, db.customFoods, db.favorites] as const) {
+      const rows = await (table as typeof db.favorites).filter((r) => r.name.includes('&') && hasEntities(r.name)).toArray();
+      for (const r of rows) {
+        await (table as typeof db.favorites).update(r.id, { name: decodeEntities(r.name), updated_at: now, dirty: 1 });
+        fixed++;
+      }
+    }
+  });
+  return fixed;
 }

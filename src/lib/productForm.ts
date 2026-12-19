@@ -1,8 +1,10 @@
 /*
- * Форма «Свой продукт»: только название, калории и БЖУ на 100 г.
- * Чистая логика (разбор чисел, проверка, кто добавил продукт) — отдельно, чтобы проверять тестами.
+ * Форма «Свой продукт»: название, калории и БЖУ на одну порцию, вес порции — по желанию.
+ * Никаких проверок, кроме названия: пусто — значит 0, лишние символы просто не считаются.
+ * Чистая логика (разбор чисел, что сохранить, кто добавил продукт) — отдельно, чтобы проверять тестами.
  */
 import type { CustomFood } from '../types';
+import { portionKind, portionToStored, storedToPortion } from './portion.ts';
 
 export interface ProductFormValues {
   name: string;
@@ -10,33 +12,48 @@ export interface ProductFormValues {
   p: string;
   f: string;
   c: string;
+  /** вес порции, г — необязательно (только в режиме «на порцию») */
+  weight: string;
 }
 
 export type ProductField = keyof ProductFormValues;
 
+/**
+ * Режим формы:
+ * - 'portion' — числа на одну порцию (все новые продукты);
+ * - 'per100'  — числа на 100 г: продукты, сохранённые раньше на 100 г, и продукт со штрих-кодом
+ *   из сканера (цифры переписывают с этикетки, а там — на 100 г).
+ */
+export type FormMode = 'portion' | 'per100';
+
 export interface ProductData {
   name: string;
+  /** на 100 г, как у всех продуктов */
   kcal: number;
   p: number;
   f: number;
   c: number;
+  /** у продуктов «на порцию»: вес порции (или 100 без веса) и метка в названии единицы */
+  piece?: number;
+  pieceName?: string;
 }
 
 export type ProductCheck =
   | { ok: true; data: ProductData; /** калории посчитаны по БЖУ (поле было пустым) */ kcalAuto: boolean }
-  | { ok: false; field: ProductField; message: string };
+  | { ok: false; field: 'name'; message: string };
 
-export const EMPTY_FORM: ProductFormValues = { name: '', kcal: '', p: '', f: '', c: '' };
+export const EMPTY_FORM: ProductFormValues = { name: '', kcal: '', p: '', f: '', c: '', weight: '' };
 
 /**
- * Число из поля: «12», «12,5», «12.5», «,5». Пусто → null, не число → NaN.
- * Пробелы внутри не мешают («1 200»).
+ * Число из поля: «12», «12,5», «12.5», «,5», «1 200», «55 г». Пусто → null.
+ * Всё, кроме цифр и первой запятой/точки, просто не считается. Отрицательных не бывает.
  */
 export function parseAmount(s: string): number | null {
-  const t = s.replace(/[\s\u00a0]/g, '');
-  if (t === '') return null;
-  if (!/^\d*[.,]?\d*$/.test(t) || !/\d/.test(t)) return NaN;
-  return parseFloat(t.replace(',', '.'));
+  const t = s.replace(/,/g, '.').replace(/[^\d.]/g, '');
+  if (!/\d/.test(t)) return null;
+  const dot = t.indexOf('.');
+  const n = parseFloat(dot < 0 ? t : t.slice(0, dot + 1) + t.slice(dot + 1).replace(/\./g, ''));
+  return Number.isFinite(n) ? n : null;
 }
 
 /** Калории по БЖУ: белки и углеводы по 4 ккал, жиры 9 ккал на грамм */
@@ -44,49 +61,50 @@ export function kcalByMacros(p: number, f: number, c: number): number {
   return Math.round(p * 4 + f * 9 + c * 4);
 }
 
+const num = (s: string) => parseAmount(s) ?? 0;
+
 /** Сколько калорий подставим, если поле «Калории» пустое (0 — посчитать не из чего) */
 export function autoKcal(v: ProductFormValues): number {
-  const n = (s: string) => {
-    const x = parseAmount(s);
-    return x != null && Number.isFinite(x) && x >= 0 ? x : 0;
-  };
-  return kcalByMacros(n(v.p), n(v.f), n(v.c));
+  return kcalByMacros(num(v.p), num(v.f), num(v.c));
 }
 
-const BAD_NUMBER = 'Только цифры, например 12,5';
-
-/** Проверить форму. Первая найденная ошибка — с полем, куда поставить курсор. */
-export function checkProductForm(v: ProductFormValues): ProductCheck {
+/** Что сохранить. Единственное обязательное — название. */
+export function checkProductForm(v: ProductFormValues, mode: FormMode = 'portion'): ProductCheck {
   const name = v.name.replace(/\s+/g, ' ').trim();
   if (!name) return { ok: false, field: 'name', message: 'Введите название' };
 
+  const p = num(v.p);
+  const f = num(v.f);
+  const c = num(v.c);
   const kcalIn = parseAmount(v.kcal);
-  if (kcalIn != null && !Number.isFinite(kcalIn)) return { ok: false, field: 'kcal', message: BAD_NUMBER };
-  if (kcalIn != null && kcalIn > 900) return { ok: false, field: 'kcal', message: 'Больше 900 ккал на 100 г не бывает' };
+  const kcalAuto = kcalIn == null;
+  const kcal = kcalIn ?? kcalByMacros(p, f, c);
 
-  const macros = {} as Record<'p' | 'f' | 'c', number>;
-  for (const k of ['p', 'f', 'c'] as const) {
-    const x = parseAmount(v[k]);
-    if (x != null && !Number.isFinite(x)) return { ok: false, field: k, message: BAD_NUMBER };
-    if (x != null && x > 100) return { ok: false, field: k, message: 'Не больше 100 г' };
-    macros[k] = x ?? 0;
-  }
-  const { p, f, c } = macros;
-  if (p + f + c > 100.5) return { ok: false, field: 'p', message: 'Б + Ж + У вместе больше 100 г — проверьте' };
-
-  if (kcalIn == null) {
-    const kcal = kcalByMacros(p, f, c);
-    if (kcal <= 0) return { ok: false, field: 'kcal', message: 'Укажите калории или БЖУ' };
-    return { ok: true, data: { name, kcal, p, f, c }, kcalAuto: true };
-  }
-  return { ok: true, data: { name, kcal: Math.round(kcalIn), p, f, c }, kcalAuto: false };
+  if (mode === 'per100') return { ok: true, data: { name, kcal, p, f, c }, kcalAuto };
+  const weight = parseAmount(v.weight);
+  return { ok: true, data: { name, ...portionToStored({ kcal, p, f, c }, weight) }, kcalAuto };
 }
 
 /** Число в поле формы: 12.5 → «12,5» */
 export const toField = (n?: number) => (n == null ? '' : String(n).replace('.', ','));
 
-export function formFromFood(x: { name?: string; kcal?: number; p?: number; f?: number; c?: number }): ProductFormValues {
-  return { name: x.name ?? '', kcal: toField(x.kcal), p: toField(x.p), f: toField(x.f), c: toField(x.c) };
+type FoodLike = { name?: string; kcal?: number; p?: number; f?: number; c?: number; piece?: number; pieceName?: string };
+
+/** В каком режиме открыть продукт в форме */
+export function formModeOf(x: FoodLike & { barcode?: string }, isNew: boolean): FormMode {
+  if (portionKind(x.pieceName)) return 'portion';
+  // новый: со штрих-кодом (сканер) — как на этикетке, иначе — на порцию; сохранённый раньше — на 100 г
+  return isNew && !x.barcode ? 'portion' : 'per100';
+}
+
+/** Значения для полей формы: у продукта «на порцию» — то, что человек вписал (на порцию и вес) */
+export function formFromFood(x: FoodLike): ProductFormValues {
+  const name = x.name ?? '';
+  if (portionKind(x.pieceName) && x.kcal != null) {
+    const v = storedToPortion({ kcal: x.kcal, p: x.p ?? 0, f: x.f ?? 0, c: x.c ?? 0, piece: x.piece, pieceName: x.pieceName });
+    return { name, kcal: toField(v.kcal), p: toField(v.p), f: toField(v.f), c: toField(v.c), weight: toField(v.weight) };
+  }
+  return { name, kcal: toField(x.kcal), p: toField(x.p), f: toField(x.f), c: toField(x.c), weight: '' };
 }
 
 /**

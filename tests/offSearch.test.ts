@@ -93,3 +93,15 @@ test('текст запроса: без служебных знаков Lucene, 
   assert.equal(u.searchParams.get('langs'), 'ru,en');
   assert.ok(u.searchParams.get('fields')!.includes('nutriments'));
 });
+
+test('поиск: HTML-сущности в названии и бренде раскодированы', () => {
+  const item = parseOffHit({
+    code: '4820000000001',
+    product_name: 'Сир кисломолочний &quot;Яготинський&quot;, 5% жиру',
+    brands: ['xx:Яготинське'],
+    nutriments: { 'energy-kcal_100g': 121, proteins_100g: 16, fat_100g: 5, carbohydrates_100g: 3 },
+  });
+  assert.ok(item);
+  assert.equal(item.title, 'Сир кисломолочний "Яготинський", 5% жиру');
+  assert.equal(item.name, 'Сир кисломолочний "Яготинський", 5% жиру (Яготинське)');
+});

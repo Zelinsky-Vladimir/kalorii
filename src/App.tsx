@@ -3,6 +3,8 @@ import type { Entry, Food, Quantity } from './types';
 import {
   addEntry,
   customToFood,
+  findFood,
+  fixEscapedNames,
   restoreEntry,
   softDeleteEntry,
   updateEntryQuantity,
@@ -13,7 +15,7 @@ import {
 } from './lib/data';
 import { db } from './lib/db';
 import { addDays, todayKey } from './lib/dates';
-import { amountLabel, defaultQuantity, sumEntries } from './lib/nutrition';
+import { amountLabel, defaultQuantity, fitQuantity, sumEntries } from './lib/nutrition';
 import { desktop as bridge } from './lib/desktop';
 import { AddSheet, EditSheet } from './components/Sheets';
 import { SearchPanel } from './components/SearchPanel';
@@ -57,7 +59,8 @@ export default function App() {
   const searchRef = useRef<HTMLInputElement>(null);
 
   const { foods, index } = useFoodIndex();
-  const recent = useRecent(foods);
+  // с запасом: последнее количество нужно и для избранного
+  const recent = useRecent(foods, 40);
   const entries = useEntries(date);
   const goals = useGoals();
   const sync = useSyncStatus();
@@ -67,6 +70,11 @@ export default function App() {
   useEffect(() => {
     bridge?.setToday(todayEaten, goals.kcal);
   }, [todayEaten, goals.kcal]);
+
+  // названия с «&quot;» и т. п. (старые сохранения из Open Food Facts) — чиним при запуске и после синхронизации
+  useEffect(() => {
+    fixEscapedNames().catch(() => {});
+  }, [sync.lastSyncAt]);
 
   // после входа — сразу в дневник
   useEffect(() => {
@@ -184,6 +192,22 @@ export default function App() {
           onDelete={async () => {
             await deleteEntry(editing);
             setEditing(null);
+          }}
+          onRepeat={(q) => {
+            // тот же продукт (свежие значения, если он есть), количество — как в записи; запись остаётся как была
+            const e = editing;
+            const food: Food = findFood(foods, e.foodId) ?? {
+              id: e.foodId ?? `entry:${e.id}`,
+              name: e.name,
+              kcal: e.kcal,
+              p: e.p,
+              f: e.f,
+              c: e.c,
+              piece: e.pieceGrams,
+              pieceName: e.pieceName,
+            };
+            setEditing(null);
+            setAdding({ food, q: fitQuantity(food, q) });
           }}
         />
       )}

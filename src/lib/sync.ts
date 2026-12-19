@@ -21,6 +21,9 @@ import {
   canClearDirty,
   entryFromRemote,
   entryToRemote,
+  favFromRemote,
+  favToRemote,
+  isMissingTable,
   foodFromRemote,
   foodToRemote,
   goalsFromRemote,
@@ -29,6 +32,7 @@ import {
   remoteWins,
   type RemoteCustomFood,
   type RemoteEntry,
+  type RemoteFavorite,
   type RemoteGoals,
 } from './syncCore';
 
@@ -75,6 +79,47 @@ async function getSetting<T>(key: string): Promise<T | undefined> {
 }
 const setSetting = (key: string, value: unknown) => db.settings.put({ key, value });
 
+/**
+ * Таблица избранного на сервере есть? null — ещё не знаем, false — её не создали (supabase/schema.sql):
+ * избранное тогда только на устройстве, остальное синхронизируется как обычно. Проверяем снова при каждом запуске.
+ */
+let favoritesOnServer: boolean | null = null;
+
+async function pushFavorites(): Promise<void> {
+  if (favoritesOnServer === false) return;
+  const favs = await db.favorites.where('dirty').equals(1).toArray();
+  if (!favs.length) return;
+  const { error } = await supabase!.from('favorites').upsert(favs.map(favToRemote), { onConflict: 'user_id,food_id' });
+  if (error) {
+    if (isMissingTable(error)) {
+      favoritesOnServer = false;
+      return;
+    }
+    throw error;
+  }
+  favoritesOnServer = true;
+  await db.transaction('rw', db.favorites, async () => {
+    for (const sent of favs) {
+      if (canClearDirty(await db.favorites.get(sent.id), sent)) await db.favorites.update(sent.id, { dirty: 0 });
+    }
+  });
+}
+
+async function pullFavorites(): Promise<void> {
+  if (favoritesOnServer === false) return;
+  try {
+    await pullTable<RemoteFavorite>('favorites', (rows) =>
+      db.transaction('rw', db.favorites, async () => {
+        for (const r of rows) if (remoteWins(await db.favorites.get(r.food_id), r)) await db.favorites.put(favFromRemote(r));
+      }),
+    );
+    favoritesOnServer = true;
+  } catch (e) {
+    if (!isMissingTable(e)) throw e;
+    favoritesOnServer = false;
+  }
+}
+
 async function push(): Promise<void> {
   const sb = supabase!;
 
@@ -104,6 +149,8 @@ async function push(): Promise<void> {
     });
   }
 
+  await pushFavorites();
+
   // цели
   const goals = await getSetting<Goals>('goals');
   if (goals?.dirty) {
@@ -116,8 +163,8 @@ async function push(): Promise<void> {
   }
 }
 
-async function pullTable<R extends { id: string; updated_at: number; server_updated_at?: string }>(
-  remote: 'entries' | 'custom_foods',
+async function pullTable<R extends { updated_at: number; server_updated_at?: string }>(
+  remote: 'entries' | 'custom_foods' | 'favorites',
   apply: (rows: R[]) => Promise<void>,
 ): Promise<void> {
   const key = `sync:cursor:${remote}`;
@@ -154,6 +201,7 @@ async function pull(): Promise<void> {
       }
     }),
   );
+  await pullFavorites();
   const { data, error } = await supabase!.from('goals').select('*').maybeSingle();
   if (error) throw error;
   if (data) {
@@ -186,7 +234,7 @@ export async function syncNow(): Promise<void> {
       await push();
       await pull();
     } while (again);
-    setStatus({ state: 'idle', lastSyncAt: Date.now(), error: undefined });
+    setStatus({ state: 'idle', lastSyncAt: Date.now(), error: undefined, pending: await countPending() });
     await setSetting('sync:last', Date.now());
   } catch (e) {
     const offline = !navigator.onLine;
@@ -208,6 +256,8 @@ function schedule(ms = 1200) {
 /* ---------------------- realtime ---------------------- */
 
 let channel: RealtimeChannel | null = null;
+/** избранное — отдельным каналом: если таблицы на сервере нет, остальное всё равно приходит сразу */
+let favChannel: RealtimeChannel | null = null;
 
 function startRealtime(userId: string) {
   stopRealtime();
@@ -221,11 +271,19 @@ function startRealtime(userId: string) {
   channel.subscribe((s) => {
     if (s === 'SUBSCRIBED') schedule(200); // догоняем то, что пропустили, пока не было связи
   });
+  favChannel = sb
+    .channel(`kalorii-fav-${userId}`)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'favorites', filter: `user_id=eq.${userId}` }, () =>
+      schedule(400),
+    )
+    .subscribe();
 }
 
 function stopRealtime() {
   if (channel) supabase?.removeChannel(channel);
+  if (favChannel) supabase?.removeChannel(favChannel);
   channel = null;
+  favChannel = null;
 }
 
 /* ---------------------- вход и смена аккаунта ---------------------- */
@@ -259,9 +317,10 @@ async function switchTo(user: SyncUser) {
       await supabase!.auth.signOut();
       return;
     }
-    await db.transaction('rw', db.entries, db.customFoods, db.settings, async () => {
+    await db.transaction('rw', [db.entries, db.customFoods, db.favorites, db.settings], async () => {
       await db.entries.clear();
       await db.customFoods.clear();
+      await db.favorites.clear();
       await db.settings.clear();
     });
   }
@@ -269,6 +328,18 @@ async function switchTo(user: SyncUser) {
   setStatus({ user, state: 'idle', lastSyncAt: (await getSetting<number>('sync:last')) ?? null });
   startRealtime(user.id);
   syncNow();
+}
+
+/** Сколько изменений ждёт отправки */
+async function countPending(): Promise<number> {
+  const [e, f, fav, g] = await Promise.all([
+    db.entries.where('dirty').equals(1).count(),
+    db.customFoods.where('dirty').equals(1).count(),
+    db.favorites.where('dirty').equals(1).count(),
+    getSetting<Goals>('goals'),
+  ]);
+  // избранное, которое некуда отправить (таблицы на сервере нет), не считаем «ждущим отправки»
+  return e + f + (favoritesOnServer === false ? 0 : fav) + (g?.dirty ? 1 : 0);
 }
 
 let started = false;
@@ -312,14 +383,7 @@ export async function startSync(): Promise<void> {
   }
 
   // сколько изменений ждёт отправки; любое новое изменение запускает отправку
-  liveQuery(async () => {
-    const [e, f, g] = await Promise.all([
-      db.entries.where('dirty').equals(1).count(),
-      db.customFoods.where('dirty').equals(1).count(),
-      getSetting<Goals>('goals'),
-    ]);
-    return e + f + (g?.dirty ? 1 : 0);
-  }).subscribe((pending) => {
+  liveQuery(countPending).subscribe((pending) => {
     setStatus({ pending });
     if (pending > 0 && status.user) schedule();
   });

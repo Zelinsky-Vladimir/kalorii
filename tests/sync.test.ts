@@ -95,3 +95,41 @@ test('отметка «добавил сам / из Open Food Facts» на се�
   const food: CustomFood = { id: 'o', name: 'Сырники', kcal: 220, p: 15, f: 9, c: 18, origin: 'user', updated_at: 5, deleted_at: null, dirty: 1 };
   assert.equal('origin' in foodToRemote(food), false);
 });
+
+test('продукт «на порцию» без веса: метка доходит до другого устройства как есть', async () => {
+  const { PORTION_ONLY, PORTION_WEIGHED, portionToStored } = await import('../src/lib/portion.ts');
+  const base = { updated_at: 5, deleted_at: null, dirty: 1 as const };
+  const only: CustomFood = { id: 'f1', name: 'Шаурма', ...portionToStored({ kcal: 550, p: 49, f: 16, c: 55 }), ...base };
+  const r = foodToRemote(only);
+  assert.equal(r.piece, 100);
+  assert.equal(r.piece_name, PORTION_ONLY);
+  assert.deepEqual(foodFromRemote(JSON.parse(JSON.stringify(r))), { ...only, barcode: undefined, dirty: 0 });
+
+  const weighed: CustomFood = { id: 'f2', name: 'Шаурма', ...portionToStored({ kcal: 550, p: 49, f: 16, c: 55 }, 350), ...base };
+  // numeric из Postgres приходит строкой
+  const wr = { ...foodToRemote(weighed), kcal: String(weighed.kcal) as unknown as number, piece: '350' as unknown as number };
+  const back = foodFromRemote(wr);
+  assert.equal(back.pieceName, PORTION_WEIGHED);
+  assert.equal(back.piece, 350);
+  assert.equal(Math.round((back.kcal * back.piece!) / 100), 550);
+
+  const e: Entry = { ...entry, unit: 'piece', pieces: 2, pieceGrams: 100, pieceName: PORTION_ONLY, grams: 200 };
+  assert.equal(entryFromRemote(entryToRemote(e)).pieceName, PORTION_ONLY);
+});
+
+test('избранное: туда и обратно; убранное — с отметкой удаления', async () => {
+  const { favFromRemote, favToRemote } = await import('../src/lib/syncCore.ts');
+  const fav = { id: 'egg-chicken', name: 'Яйцо куриное', updated_at: 7, deleted_at: null, dirty: 1 as const };
+  const r = favToRemote(fav);
+  assert.deepEqual(r, { food_id: 'egg-chicken', name: 'Яйцо куриное', updated_at: 7, deleted_at: null });
+  assert.deepEqual(favFromRemote({ ...r, updated_at: '7' as unknown as number, server_updated_at: 'x' }), { ...fav, dirty: 0 });
+  assert.equal(favFromRemote({ ...r, deleted_at: 9 }).deleted_at, 9);
+});
+
+test('нет таблицы избранного на сервере — узнаём по ошибке', async () => {
+  const { isMissingTable } = await import('../src/lib/syncCore.ts');
+  assert.ok(isMissingTable({ code: 'PGRST205', message: "Could not find the table 'public.favorites' in the schema cache" }));
+  assert.ok(isMissingTable({ code: '42P01', message: 'relation "public.favorites" does not exist' }));
+  assert.equal(isMissingTable({ code: '23505', message: 'duplicate key' }), false);
+  assert.equal(isMissingTable(new TypeError('Failed to fetch')), false);
+});

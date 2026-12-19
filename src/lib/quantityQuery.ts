@@ -1,4 +1,5 @@
 import type { Food, Quantity } from '../types';
+import { noGrams } from './portion.ts';
 
 /*
  * Количество прямо в строке поиска: «whey 30 г», «30г whey», «яйцо 2 шт», «протеин 1 порция»,
@@ -89,7 +90,9 @@ export interface QuantityChoice {
  * Штуки, порции и упаковки считаются по весу «штуки» продукта (food.piece);
  * если его нет — 100 г и пометка fallback.
  */
-export function quantityFor(food: Pick<Food, 'piece'>, amount: ParsedAmount): QuantityChoice {
+export function quantityFor(food: Pick<Food, 'piece' | 'pieceName'>, amount: ParsedAmount): QuantityChoice {
+  // продукт «на порцию» без веса: граммов у него нет — граммы из запроса не применить, берём 1 порцию
+  if (noGrams(food.pieceName) && food.piece) return { q: { unit: 'piece', value: amount.kind === 'g' ? 1 : amount.value }, fallback: false };
   if (amount.kind === 'g') return { q: { unit: 'g', value: amount.value }, fallback: false };
   if (food.piece) return { q: { unit: 'piece', value: amount.value }, fallback: false };
   return { q: { unit: 'g', value: 100 }, fallback: true };

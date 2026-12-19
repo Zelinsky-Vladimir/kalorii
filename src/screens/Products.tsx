@@ -1,17 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CustomFood } from '../types';
-import { saveCustomFood, softDeleteCustomFood, useCustomFoods } from '../lib/data';
-import { fmt1, fmtKcal } from '../lib/nutrition';
+import { saveCustomFood, softDeleteCustomFood, toggleFavorite, useCustomFoods, useFavoriteIds } from '../lib/data';
+import { fmt1, fmtInt, fmtKcal } from '../lib/nutrition';
 import {
   autoKcal,
   checkProductForm,
   EMPTY_FORM,
   formFromFood,
+  formModeOf,
   isOwnFood,
+  type FormMode,
   type ProductField,
   type ProductFormValues,
 } from '../lib/productForm';
-import { Icon } from '../components/ui';
+import { portionKind, storedToPortion } from '../lib/portion';
+import { Icon, StarButton } from '../components/ui';
 
 /** Заготовка для формы: из поиска (название) или сканера (штрих-код и что удалось узнать) */
 export interface ProductDraft {
@@ -39,6 +42,14 @@ const hiddenOf = (x?: Hidden): Hidden => ({
   barcode: x?.barcode || undefined,
 });
 
+/** Строка под названием в списке: «550 ккал · Б 49 · Ж 16 · У 55 · на порцию» */
+function listLine(x: CustomFood): string {
+  const kind = portionKind(x.pieceName);
+  const v = kind ? storedToPortion(x) : x;
+  const per = kind === 'weighed' && x.piece ? `порция ${fmtInt(x.piece)} г` : kind ? 'на порцию' : 'на 100 г';
+  return `${fmtKcal(v.kcal)} ккал · Б ${fmt1(v.p)} · Ж ${fmt1(v.f)} · У ${fmt1(v.c)} · ${per}`;
+}
+
 const MACROS = [
   { key: 'p', label: 'Белки', color: 'var(--p)' },
   { key: 'f', label: 'Жиры', color: 'var(--f)' },
@@ -58,8 +69,10 @@ export function Products({
   const list = useCustomFoods()
     .filter(isOwnFood)
     .sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+  const favs = useFavoriteIds();
   const [editId, setEditId] = useState<string | null>(null);
   const [form, setForm] = useState<ProductFormValues>(() => formFromFood(draft ?? {}));
+  const [mode, setMode] = useState<FormMode>(() => formModeOf(draft ?? {}, true));
   const [hidden, setHidden] = useState<Hidden>(() => hiddenOf(draft));
   const [note, setNote] = useState(draft?.note);
   const [error, setError] = useState<{ field: ProductField; message: string } | null>(null);
@@ -68,6 +81,7 @@ export function Products({
   useEffect(() => {
     if (!draft) return;
     setForm(formFromFood(draft));
+    setMode(formModeOf(draft, true));
     setHidden(hiddenOf(draft));
     setNote(draft.note);
     setEditId(null);
@@ -82,12 +96,13 @@ export function Products({
 
   const set = (k: ProductField) => (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, [k]: e.target.value });
-    if (error && (error.field === k || (error.field === 'kcal' && k !== 'name'))) setError(null);
+    if (error && error.field === k) setError(null);
   };
 
   const reset = () => {
     setEditId(null);
     setForm(EMPTY_FORM);
+    setMode('portion');
     setHidden({});
     setNote(undefined);
     setError(null);
@@ -95,14 +110,15 @@ export function Products({
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const r = checkProductForm(form);
+    const r = checkProductForm(form, mode);
     if (!r.ok) {
       setError({ field: r.field, message: r.message });
       refs.current[r.field]?.focus();
       return;
     }
     setError(null);
-    const saved = await saveCustomFood({ ...r.data, ...hidden, origin: 'user' }, editId ?? undefined);
+    // «на порцию»: вес и метка порции — из формы; «на 100 г»: вес штуки/упаковки — как был
+    const saved = await saveCustomFood({ ...hidden, ...r.data, origin: 'user' }, editId ?? undefined);
     onSaved(saved, !editId);
     reset();
   };
@@ -110,6 +126,7 @@ export function Products({
   const startEdit = (x: CustomFood) => {
     setEditId(x.id);
     setForm(formFromFood(x));
+    setMode(formModeOf(x, false));
     setHidden(hiddenOf(x));
     setNote(undefined);
     setError(null);
@@ -118,8 +135,9 @@ export function Products({
   };
 
   const errFor = (k: ProductField) => (error?.field === k ? error.message : '');
+  const portion = mode === 'portion';
   const numInput = (k: ProductField, unit: string, placeholder: string) => (
-    <span className="pf-num">
+    <span className={unit ? 'pf-num' : 'pf-num no-unit'}>
       <input
         id={`pf-${k}`}
         ref={(el) => {
@@ -132,12 +150,12 @@ export function Products({
         value={form[k]}
         onChange={set(k)}
         placeholder={placeholder}
-        aria-invalid={!!errFor(k) || undefined}
-        aria-describedby={errFor(k) ? 'pf-err' : undefined}
       />
-      <span className="pf-unit" aria-hidden="true">
-        {unit}
-      </span>
+      {unit && (
+        <span className="pf-unit" aria-hidden="true">
+          {unit}
+        </span>
+      )}
     </span>
   );
 
@@ -173,22 +191,26 @@ export function Products({
         </label>
 
         <div className="pf-per">
-          <b>На 100 г</b>
-          <span className="small muted">как на этикетке</span>
+          {portion ? (
+            <>
+              <b>На 1 порцию</b>
+              <span className="small muted">сколько съедаете за раз</span>
+            </>
+          ) : (
+            <>
+              <b>На 100 г</b>
+              <span className="small muted">как на этикетке</span>
+            </>
+          )}
         </div>
 
         <label className="field pf-field" htmlFor="pf-kcal">
           Калории
           {numInput('kcal', 'ккал', auto > 0 ? String(auto) : '0')}
-          {errFor('kcal') ? (
-            <FieldError text={errFor('kcal')} />
-          ) : (
-            kcalEmpty &&
-            auto > 0 && (
-              <span className="pf-hint">
-                Посчитаем по БЖУ: <b>{fmtKcal(auto)} ккал</b>
-              </span>
-            )
+          {kcalEmpty && auto > 0 && (
+            <span className="pf-hint">
+              Посчитаем по БЖУ: <b>{fmtKcal(auto)} ккал</b>
+            </span>
           )}
         </label>
 
@@ -198,11 +220,19 @@ export function Products({
               <span className="nw">
                 <span style={{ color: m.color }}>●</span> {m.label}
               </span>
-              {numInput(m.key, 'г', '0')}
+              {numInput(m.key, portion ? '' : 'г', '0')}
             </label>
           ))}
         </div>
-        {(['p', 'f', 'c'] as const).some((k) => errFor(k)) && <FieldError text={error!.message} />}
+
+        {portion && (
+          <label className="field pf-field pf-weight" htmlFor="pf-weight">
+            <span>
+              Вес порции, г <span className="pf-opt">— можно не указывать</span>
+            </span>
+            {numInput('weight', 'г', 'необязательно')}
+          </label>
+        )}
 
         <div className="pf-actions">
           <button className="btn btn-primary btn-lg btn-block" type="submit">
@@ -241,10 +271,9 @@ export function Products({
           <div className={`row${editId === x.id ? ' selected' : ''}`} key={x.id}>
             <span className="row-main">
               <span className="row-title">{x.name}</span>
-              <span className="small muted">
-                {fmtKcal(x.kcal)} ккал · Б {fmt1(x.p)} · Ж {fmt1(x.f)} · У {fmt1(x.c)}
-              </span>
+              <span className="small muted">{listLine(x)}</span>
             </span>
+            <StarButton on={favs.has(x.id)} name={x.name} onToggle={() => toggleFavorite(x)} />
             <button className="icon-btn ghost" aria-label={`Изменить ${x.name}`} title="Изменить" onClick={() => startEdit(x)}>
               <Icon name="pencil" size={20} />
             </button>

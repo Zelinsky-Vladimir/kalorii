@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Per100, Quantity } from '../types';
 import { fmt1, fmtKcal, fmtInt, forGrams, gramsOf, parseNum } from '../lib/nutrition';
+import { noGrams, unitCount, unitName, unitWord } from '../lib/portion';
 
 interface Props {
   per100: Per100;
@@ -15,6 +16,9 @@ interface Props {
 /** Ввод количества (граммы или штуки) с мгновенным пересчётом калорий и БЖУ */
 export function QuantityEditor({ per100, piece, pieceName = 'шт', value, onChange, onSubmit, autoFocus }: Props) {
   const isPiece = value.unit === 'piece';
+  // продукт «на порцию» без веса: только порции, граммов нет
+  const portionsOnly = noGrams(pieceName) && !!piece;
+  const name = unitName(pieceName);
   const [text, setText] = useState(String(value.value).replace('.', ','));
   // на телефоне не открываем клавиатуру сама по себе: она закрыла бы полэкрана
   const focusNow = !!autoFocus && matchMedia('(pointer: fine)').matches;
@@ -39,10 +43,10 @@ export function QuantityEditor({ per100, piece, pieceName = 'шт', value, onCha
 
   return (
     <>
-      {piece ? (
+      {piece && !portionsOnly ? (
         <div className="seg" role="group" aria-label="Единицы">
           <button type="button" aria-pressed={isPiece} onClick={() => switchUnit('piece')}>
-            {pieceName === 'шт' ? 'Штуки' : pieceName} · {fmtInt(piece)} г
+            {name === 'шт' ? 'Штуки' : name[0].toUpperCase() + name.slice(1)} · {fmtInt(piece)} г
           </button>
           <button type="button" aria-pressed={!isPiece} onClick={() => switchUnit('g')}>
             Граммы
@@ -58,7 +62,7 @@ export function QuantityEditor({ per100, piece, pieceName = 'шт', value, onCha
           <input
             inputMode="decimal"
             enterKeyHint="done"
-            aria-label={isPiece ? 'Количество, штук' : 'Количество, грамм'}
+            aria-label={isPiece ? `Количество, ${name === 'шт' ? 'штук' : unitWord(5, pieceName)}` : 'Количество, грамм'}
             value={text}
             autoFocus={focusNow}
             onFocus={(e) => e.currentTarget.select()}
@@ -74,7 +78,7 @@ export function QuantityEditor({ per100, piece, pieceName = 'шт', value, onCha
               }
             }}
           />
-          <span className="unit">{isPiece ? pieceName : 'г'}</span>
+          <span className="unit">{isPiece ? unitWord(value.value, pieceName) : 'г'}</span>
         </label>
         <button type="button" className="step" aria-label="Больше" onClick={() => set(value.value + step)}>
           +
@@ -84,14 +88,14 @@ export function QuantityEditor({ per100, piece, pieceName = 'шт', value, onCha
       <div className="chips">
         {chips.map((c) => (
           <button type="button" key={c} onClick={() => set(c)}>
-            {c === 0.5 ? '½' : c} {isPiece ? pieceName : 'г'}
+            {isPiece ? unitCount(c, pieceName, true) : `${c} г`}
           </button>
         ))}
       </div>
 
       <div className="result" aria-live="polite">
         <div>
-          <div className="small muted">{fmtInt(grams)} г</div>
+          <div className="small muted">{portionsOnly ? unitCount(value.value, pieceName) : `${fmtInt(grams)} г`}</div>
           <div>
             <span className="display kcal">{fmtKcal(t.kcal)}</span>
             <span className="muted"> ккал</span>

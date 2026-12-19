@@ -2,7 +2,7 @@
  * Чистая логика синхронизации без базы и сети: преобразование строк и правило
  * «последнее изменение побеждает». Вынесено отдельно, чтобы проверять тестами.
  */
-import type { CustomFood, Entry, Goals } from '../types';
+import type { CustomFood, Entry, Favorite, Goals } from '../types';
 
 export interface RemoteEntry {
   id: string;
@@ -34,6 +34,14 @@ export interface RemoteCustomFood {
   piece: number | null;
   piece_name: string | null;
   barcode: string | null;
+  updated_at: number;
+  deleted_at: number | null;
+  server_updated_at?: string;
+}
+
+export interface RemoteFavorite {
+  food_id: string;
+  name: string;
   updated_at: number;
   deleted_at: number | null;
   server_updated_at?: string;
@@ -119,6 +127,31 @@ export const foodFromRemote = (r: RemoteCustomFood): CustomFood => ({
   deleted_at: r.deleted_at == null ? null : num(r.deleted_at),
   dirty: 0,
 });
+
+export const favToRemote = (x: Favorite): RemoteFavorite => ({
+  food_id: x.id,
+  name: x.name,
+  updated_at: x.updated_at,
+  deleted_at: x.deleted_at,
+});
+
+export const favFromRemote = (r: RemoteFavorite): Favorite => ({
+  id: r.food_id,
+  name: r.name,
+  updated_at: num(r.updated_at),
+  deleted_at: r.deleted_at == null ? null : num(r.deleted_at),
+  dirty: 0,
+});
+
+/**
+ * Ошибка «такой таблицы на сервере нет» (таблицу избранного ещё не создали в Supabase).
+ * Тогда избранное живёт только на устройстве, а остальная синхронизация идёт как обычно.
+ */
+export function isMissingTable(error: unknown): boolean {
+  const e = (error ?? {}) as { code?: string; message?: string };
+  if (e.code === 'PGRST205' || e.code === '42P01') return true;
+  return /could not find the table|relation .* does not exist|schema cache/i.test(e.message ?? '');
+}
 
 export const goalsToRemote = (g: Goals): RemoteGoals => ({ kcal: g.kcal, p: g.p, f: g.f, c: g.c, updated_at: g.updated_at });
 

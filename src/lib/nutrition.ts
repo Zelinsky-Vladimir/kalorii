@@ -1,4 +1,5 @@
 import type { Entry, Food, Per100, Quantity } from '../types';
+import { noGrams, unitCount } from './portion.ts';
 
 export interface Totals {
   kcal: number;
@@ -43,11 +44,29 @@ export function parseNum(s: string): number {
   return Number.isFinite(n) ? n : NaN;
 }
 
-/** «2 шт · 110 г» или «150 г» */
+/** «2 шт · 110 г», «150 г»; у порции без веса — только «1 порция» */
 export function amountLabel(e: Pick<Entry, 'unit' | 'pieces' | 'pieceName' | 'grams'>): string {
-  const g = `${fmtInt(e.grams)} г`;
-  if (e.unit === 'piece' && e.pieces) return `${fmt1(e.pieces)} ${e.pieceName ?? 'шт'} · ${g}`;
-  return g;
+  if (e.unit === 'piece' && e.pieces) {
+    const n = unitCount(e.pieces, e.pieceName);
+    return noGrams(e.pieceName) ? n : `${n} · ${fmtInt(e.grams)} г`;
+  }
+  return `${fmtInt(e.grams)} г`;
+}
+
+/** Количество для строк поиска и «Недавних»: «1 порция», «2 шт · 110 г», «150 г» */
+export function quantityLabel(food: Pick<Food, 'piece' | 'pieceName'>, q: Quantity): string {
+  const grams = gramsOf(q, food.piece);
+  return amountLabel({ unit: q.unit, pieces: q.value, pieceName: food.pieceName, grams });
+}
+
+/**
+ * Количество, которое можно применить к продукту сейчас (продукт могли изменить после записи):
+ * штуки без веса штуки → 100 г; граммы у порции без веса → 1 порция.
+ */
+export function fitQuantity(food: Pick<Food, 'piece' | 'pieceName'>, q: Quantity): Quantity {
+  if (q.unit === 'piece' && !food.piece) return { unit: 'g', value: 100 };
+  if (q.unit === 'g' && food.piece && noGrams(food.pieceName)) return { unit: 'piece', value: 1 };
+  return q;
 }
 
 /** Количество по умолчанию для продукта: 1 штука, но большую упаковку (банку, пачку) — 100 г */
