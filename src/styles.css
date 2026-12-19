@@ -28,7 +28,6 @@
   --goal-line: #9aa2ae;
   --card-shadow: 0 1px 2px rgba(20, 23, 28, 0.05), 0 1px 1px rgba(20, 23, 28, 0.03);
   --google-btn-border: #d3d8df;
-  --thumb-bg: #f3f4f6;
   /* сканер: вид с камеры одинаково тёмный в обеих темах */
   --cam-bg: #0b0d10;
   --cam-text: #ffffff;
@@ -72,7 +71,6 @@
   --goal-line: #5c6470;
   --card-shadow: none;
   --google-btn-border: transparent;
-  --thumb-bg: #262b33;
   color-scheme: dark;
 }
 
@@ -109,20 +107,8 @@ h1, h2, h3, p { margin: 0; }
 .row-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
 .row-title { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
 .row-side { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex-shrink: 0; text-align: right; }
-/* строка-кнопка: картинка + текст (+ калории справа) */
+/* строка-кнопка: текст (+ калории справа) */
 .row-btn { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; min-height: 44px; padding: 0; border: 0; background: transparent; text-align: left; }
-
-/* ---------- картинка продукта слева в строке ---------- */
-/* одна и та же скруглённая рамка для всех видов картинок */
-.thumb { width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; background: var(--thumb-bg); }
-.thumb img { display: block; width: 100%; height: 100%; }
-/* вырезка (продукт на прозрачном фоне) — целиком на светлой плашке */
-.thumb-cut img { object-fit: contain; padding: 3px; }
-/* фотография и фото упаковки — заполняют плашку */
-.thumb-photo img, .thumb-pack img { object-fit: cover; }
-.thumb-pack { background: #fff; }
-.thumb-letter { color: var(--muted); font-size: 16px; font-weight: 700; }
-:root[data-theme='dark'] .thumb-photo img, :root[data-theme='dark'] .thumb-pack img { filter: brightness(0.92); }
 
 /* ---------- записи дня: удаление ---------- */
 .entry { position: relative; overflow: hidden; border-top: 1px solid var(--line); }
@@ -389,7 +375,23 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 .no-kbju { padding: 2px 8px; border-radius: 8px; background: var(--s2); white-space: nowrap; }
 .row[aria-busy='true'] { opacity: 0.6; }
 
-/* ---------- Настройки: источники картинок ---------- */
-.credits-link { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
-.credits-link:hover { color: var(--text); }
-.credits-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.5 ui-monospace, Consolas, monospace; color: var(--muted); }
+/* ---------- «Свой продукт»: название, калории и БЖУ на 100 г ---------- */
+.prod-form { display: flex; flex-direction: column; gap: 16px; padding: 18px 16px; }
+.pf-field { font-size: 14px; font-weight: 600; color: var(--muted); }
+.pf-name { height: 54px; font-size: 18px; }
+.pf-per { display: flex; align-items: baseline; gap: 8px; margin-top: 2px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 16px; }
+.pf-num { position: relative; display: block; }
+.pf-num .input { height: 58px; padding-right: 52px; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pf-num .input::placeholder { color: var(--muted2); opacity: 0.55; font-weight: 600; }
+.pf-unit { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 15px; font-weight: 600; pointer-events: none; }
+.pf-macros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.pf-macros .pf-num .input { padding: 0 30px 0 12px; }
+.pf-macros .pf-unit { right: 12px; }
+.input[aria-invalid='true'] { border-color: var(--danger); }
+.pf-err { color: var(--danger); font-size: 14px; font-weight: 500; }
+.pf-hint { color: var(--muted); font-size: 14px; font-weight: 500; }
+.pf-hint b { color: var(--acc-text); }
+.pf-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+.prod-empty { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.prod-empty .btn { height: 46px; }
+.prod-form .form-note { background: var(--bg); }

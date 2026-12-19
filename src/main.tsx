@@ -10,6 +10,9 @@ applyTheme();
 requestPersistentStorage();
 startSync();
 
+// Картинки продуктов убраны: удаляем их старый кэш (был в версии 1.0.13), если он остался
+if ('caches' in window) caches.delete('off-images').catch(() => {});
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />

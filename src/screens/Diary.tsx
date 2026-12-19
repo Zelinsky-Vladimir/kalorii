@@ -1,9 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import type { Entry, Food, Goals } from '../types';
+import { useEffect, useRef, useState } from 'react';
+import type { Entry, Goals } from '../types';
 import { addDays, daySubtitle, dayTitle } from '../lib/dates';
 import { amountLabel, fmt1, fmtInt, fmtKcal, forGrams, sumEntries } from '../lib/nutrition';
 import { Bar, Icon } from '../components/ui';
-import { FoodThumb, type ThumbFood } from '../components/FoodThumb';
 
 export function DayHeader({ date, setDate }: { date: string; setDate: (d: string) => void }) {
   return (
@@ -138,21 +137,17 @@ export function DayOverview({ entries, goals }: { entries: Entry[]; goals: Goals
 
 export function EntryList({
   entries,
-  foods,
   onEdit,
   onDelete,
   desktop,
 }: {
   entries: Entry[];
-  /** встроенные и свои продукты: по ним выбирается картинка */
-  foods: Food[];
   onEdit: (e: Entry) => void;
   /** удалить сразу (без вопроса — вернуть можно из всплывающей подсказки) */
   onDelete: (e: Entry) => void;
   desktop?: boolean;
 }) {
   const t = sumEntries(entries);
-  const byId = useMemo(() => new Map(foods.map((f) => [f.id, f])), [foods]);
   return (
     <>
       <div className="section-head">
@@ -168,14 +163,7 @@ export function EntryList({
           </div>
         )}
         {entries.map((e) => (
-          <EntryRow
-            key={e.id}
-            e={e}
-            food={(e.foodId && byId.get(e.foodId)) || { id: e.foodId, name: e.name }}
-            desktop={!!desktop}
-            onEdit={onEdit}
-            onDelete={onDelete}
-          />
+          <EntryRow key={e.id} e={e} desktop={!!desktop} onEdit={onEdit} onDelete={onDelete} />
         ))}
       </div>
     </>
@@ -191,13 +179,11 @@ const SWIPE_ACTION = 96;
  */
 function EntryRow({
   e,
-  food,
   desktop,
   onEdit,
   onDelete,
 }: {
   e: Entry;
-  food: ThumbFood;
   desktop: boolean;
   onEdit: (e: Entry) => void;
   onDelete: (e: Entry) => void;
@@ -282,7 +268,6 @@ function EntryRow({
             onEdit(e);
           }}
         >
-          <FoodThumb food={food} />
           <span className="row-main">
             <span className="row-title">{e.name}</span>
             <span className="small muted">{amountLabel(e)}</span>

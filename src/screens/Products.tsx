@@ -1,22 +1,17 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { CustomFood } from '../types';
 import { saveCustomFood, softDeleteCustomFood, useCustomFoods } from '../lib/data';
-import { fmt1, fmtInt, fmtKcal, kcalFromMacros, parseNum } from '../lib/nutrition';
-import { normalizeBarcode } from '../lib/barcode';
+import { fmt1, fmtKcal } from '../lib/nutrition';
+import {
+  autoKcal,
+  checkProductForm,
+  EMPTY_FORM,
+  formFromFood,
+  isOwnFood,
+  type ProductField,
+  type ProductFormValues,
+} from '../lib/productForm';
 import { Icon } from '../components/ui';
-import { FoodThumb } from '../components/FoodThumb';
-
-interface Form {
-  name: string;
-  p: string;
-  f: string;
-  c: string;
-  kcal: string;
-  piece: string;
-  barcode: string;
-  /** как называется «штука»: шт или уп. (не редактируется) */
-  pieceName: string;
-}
 
 /** Заготовка для формы: из поиска (название) или сканера (штрих-код и что удалось узнать) */
 export interface ProductDraft {
@@ -32,18 +27,23 @@ export interface ProductDraft {
   note?: string;
 }
 
-const EMPTY: Form = { name: '', p: '', f: '', c: '', kcal: '', piece: '', barcode: '', pieceName: '' };
-const toStr = (n?: number) => (n == null ? '' : String(n).replace('.', ','));
-const fromDraft = (d?: ProductDraft): Form => ({
-  name: d?.name ?? '',
-  p: toStr(d?.p),
-  f: toStr(d?.f),
-  c: toStr(d?.c),
-  kcal: toStr(d?.kcal),
-  piece: toStr(d?.piece),
-  barcode: d?.barcode ?? '',
-  pieceName: d?.pieceName ?? '',
+/**
+ * Поля, которых в форме нет, но которые у продукта могут быть: штрих-код со сканера, вес штуки или упаковки.
+ * Сохраняются как были — при изменении продукта они не теряются.
+ */
+type Hidden = Pick<CustomFood, 'piece' | 'pieceName' | 'barcode'>;
+
+const hiddenOf = (x?: Hidden): Hidden => ({
+  piece: x?.piece,
+  pieceName: x?.piece ? x.pieceName : undefined,
+  barcode: x?.barcode || undefined,
 });
+
+const MACROS = [
+  { key: 'p', label: 'Белки', color: 'var(--p)' },
+  { key: 'f', label: 'Жиры', color: 'var(--f)' },
+  { key: 'c', label: 'Углеводы', color: 'var(--c)' },
+] as const;
 
 export function Products({
   draft,
@@ -54,167 +54,166 @@ export function Products({
   onSaved: (food: CustomFood, isNew: boolean) => void;
   onDeleted: (food: CustomFood) => void;
 }) {
-  const list = [...useCustomFoods()].sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+  // во вкладке — только то, что человек добавил сам (найденное в поиске и по штрих-коду есть в поиске)
+  const list = useCustomFoods()
+    .filter(isOwnFood)
+    .sort((a, b) => a.name.localeCompare(b.name, 'ru'));
   const [editId, setEditId] = useState<string | null>(null);
-  const [form, setForm] = useState<Form>(() => fromDraft(draft));
+  const [form, setForm] = useState<ProductFormValues>(() => formFromFood(draft ?? {}));
+  const [hidden, setHidden] = useState<Hidden>(() => hiddenOf(draft));
   const [note, setNote] = useState(draft?.note);
-  const [error, setError] = useState('');
+  const [error, setError] = useState<{ field: ProductField; message: string } | null>(null);
+  const refs = useRef<Partial<Record<ProductField, HTMLInputElement | null>>>({});
 
   useEffect(() => {
     if (!draft) return;
-    setForm(fromDraft(draft));
+    setForm(formFromFood(draft));
+    setHidden(hiddenOf(draft));
     setNote(draft.note);
     setEditId(null);
-    setError('');
+    setError(null);
+    // со сканера название обычно уже есть — курсор сразу в первое пустое поле
+    const first = (['name', 'kcal', 'p', 'f', 'c'] as const).find((k) => !formFromFood(draft)[k]) ?? 'name';
+    requestAnimationFrame(() => refs.current[first]?.focus({ preventScroll: true }));
   }, [draft]);
 
-  const num = (s: string) => (s.trim() === '' ? 0 : parseNum(s));
-  const p = num(form.p);
-  const f = num(form.f);
-  const c = num(form.c);
-  const autoKcal = kcalFromMacros(p || 0, f || 0, c || 0);
-  const kcalEntered = form.kcal.trim() !== '';
+  const auto = autoKcal(form);
+  const kcalEmpty = form.kcal.trim() === '';
 
-  const set = (k: keyof Form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [k]: e.target.value });
+  const set = (k: ProductField) => (e: React.ChangeEvent<HTMLInputElement>) => {
+    setForm({ ...form, [k]: e.target.value });
+    if (error && (error.field === k || (error.field === 'kcal' && k !== 'name'))) setError(null);
+  };
+
+  const reset = () => {
+    setEditId(null);
+    setForm(EMPTY_FORM);
+    setHidden({});
+    setNote(undefined);
+    setError(null);
+  };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const kcal = kcalEntered ? parseNum(form.kcal) : autoKcal;
-    const piece = form.piece.trim() ? parseNum(form.piece) : undefined;
-    if (!form.name.trim()) return setError('Введите название');
-    if ([p, f, c, kcal].some((x) => !Number.isFinite(x) || x < 0)) return setError('Проверьте числа: только цифры, можно с запятой');
-    if (kcal <= 0) return setError('Укажите калории или хотя бы одно из Б/Ж/У');
-    if (piece !== undefined && !(piece > 0)) return setError('Вес штуки должен быть больше нуля');
-    if (p + f + c > 100.5) return setError('Б + Ж + У на 100 г не может быть больше 100 г');
-    const barcode = form.barcode.trim() ? normalizeBarcode(form.barcode) : undefined;
-    if (barcode === null) return setError('В штрих-коде 8 или 13 цифр — проверьте его или оставьте поле пустым');
-    setError('');
-    const saved = await saveCustomFood(
-      {
-        name: form.name.trim(),
-        kcal: Math.round(kcal),
-        p,
-        f,
-        c,
-        piece,
-        pieceName: piece ? form.pieceName || 'шт' : undefined,
-        barcode,
-      },
-      editId ?? undefined,
-    );
+    const r = checkProductForm(form);
+    if (!r.ok) {
+      setError({ field: r.field, message: r.message });
+      refs.current[r.field]?.focus();
+      return;
+    }
+    setError(null);
+    const saved = await saveCustomFood({ ...r.data, ...hidden, origin: 'user' }, editId ?? undefined);
     onSaved(saved, !editId);
-    setEditId(null);
-    setForm(EMPTY);
-    setNote(undefined);
+    reset();
   };
 
   const startEdit = (x: CustomFood) => {
     setEditId(x.id);
-    setForm({
-      name: x.name,
-      p: toStr(x.p),
-      f: toStr(x.f),
-      c: toStr(x.c),
-      kcal: toStr(x.kcal),
-      piece: toStr(x.piece),
-      barcode: x.barcode ?? '',
-      pieceName: x.pieceName ?? '',
-    });
+    setForm(formFromFood(x));
+    setHidden(hiddenOf(x));
     setNote(undefined);
+    setError(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    refs.current.name?.focus({ preventScroll: true });
   };
+
+  const errFor = (k: ProductField) => (error?.field === k ? error.message : '');
+  const numInput = (k: ProductField, unit: string, placeholder: string) => (
+    <span className="pf-num">
+      <input
+        id={`pf-${k}`}
+        ref={(el) => {
+          refs.current[k] = el;
+        }}
+        className="input"
+        inputMode="decimal"
+        autoComplete="off"
+        enterKeyHint="done"
+        value={form[k]}
+        onChange={set(k)}
+        placeholder={placeholder}
+        aria-invalid={!!errFor(k) || undefined}
+        aria-describedby={errFor(k) ? 'pf-err' : undefined}
+      />
+      <span className="pf-unit" aria-hidden="true">
+        {unit}
+      </span>
+    </span>
+  );
 
   return (
     <>
       <h1 className="display screen-title">{editId ? 'Изменить продукт' : 'Свой продукт'}</h1>
-      <form className="prod-form" onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <form className="card prod-form" onSubmit={submit} noValidate>
         {note && (
-          <div className="card form-note" role="status">
+          <div className="form-note" role="status">
             <span className="ic">
               <Icon name="barcode" size={20} />
             </span>
             <p>{note}</p>
           </div>
         )}
-        <label className="field">
+        <label className="field pf-field" htmlFor="pf-name">
           Название
-          <input className="input" value={form.name} onChange={set('name')} placeholder="Например, батончик протеиновый" />
-        </label>
-        <div style={{ fontSize: 15, fontWeight: 700 }}>На 100 г, как на этикетке</div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
-          <label className="field">
-            <span>
-              <span style={{ color: 'var(--p)' }}>●</span> Белки, г
-            </span>
-            <input className="input" inputMode="decimal" value={form.p} onChange={set('p')} placeholder="0" />
-          </label>
-          <label className="field">
-            <span>
-              <span style={{ color: 'var(--f)' }}>●</span> Жиры, г
-            </span>
-            <input className="input" inputMode="decimal" value={form.f} onChange={set('f')} placeholder="0" />
-          </label>
-          <label className="field">
-            <span>
-              <span style={{ color: 'var(--c)' }}>●</span> Углеводы, г
-            </span>
-            <input className="input" inputMode="decimal" value={form.c} onChange={set('c')} placeholder="0" />
-          </label>
-          <label className="field">
-            Калории, ккал
-            <input
-              className="input"
-              inputMode="decimal"
-              value={form.kcal}
-              onChange={set('kcal')}
-              placeholder={autoKcal > 0 ? `${fmtKcal(autoKcal)} (по БЖУ)` : 'необязательно'}
-              style={{ borderStyle: kcalEntered ? 'solid' : 'dashed' }}
-            />
-          </label>
-        </div>
-        {!kcalEntered && (
-          <p className="card small muted" style={{ padding: '10px 12px', borderRadius: 12, lineHeight: '18px' }}>
-            Калорий нет на этикетке? Посчитаем сами: Б×4 + Ж×9 + У×4 ={' '}
-            <b style={{ color: 'var(--acc-text)' }}>{fmtKcal(autoKcal)} ккал</b>
-          </p>
-        )}
-        <label className="field">
-          Вес одной штуки, г (необязательно)
-          <input className="input" inputMode="decimal" value={form.piece} onChange={set('piece')} placeholder="Например, 60" />
-        </label>
-        <label className="field">
-          Штрих-код (необязательно)
           <input
-            className="input"
-            inputMode="numeric"
-            autoComplete="off"
-            value={form.barcode}
-            onChange={set('barcode')}
-            placeholder="Цифры под полосками на упаковке"
-            style={{ letterSpacing: form.barcode ? 0.5 : undefined }}
-          />
-        </label>
-        {error && (
-          <p role="alert" style={{ color: 'var(--danger)', fontSize: 14 }}>
-            {error}
-          </p>
-        )}
-        <button className="btn btn-primary btn-lg btn-block" type="submit">
-          {editId ? 'Сохранить изменения' : 'Сохранить продукт'}
-        </button>
-        {editId && (
-          <button
-            type="button"
-            className="btn btn-outline btn-block"
-            onClick={() => {
-              setEditId(null);
-              setForm(EMPTY);
-              setNote(undefined);
+            id="pf-name"
+            ref={(el) => {
+              refs.current.name = el;
             }}
-          >
-            Отмена
+            className="input pf-name"
+            autoComplete="off"
+            enterKeyHint="done"
+            value={form.name}
+            onChange={set('name')}
+            placeholder="Например, сырники мамины"
+            aria-invalid={!!errFor('name') || undefined}
+            aria-describedby={errFor('name') ? 'pf-err' : undefined}
+          />
+          {errFor('name') && <FieldError text={errFor('name')} />}
+        </label>
+
+        <div className="pf-per">
+          <b>На 100 г</b>
+          <span className="small muted">как на этикетке</span>
+        </div>
+
+        <label className="field pf-field" htmlFor="pf-kcal">
+          Калории
+          {numInput('kcal', 'ккал', auto > 0 ? String(auto) : '0')}
+          {errFor('kcal') ? (
+            <FieldError text={errFor('kcal')} />
+          ) : (
+            kcalEmpty &&
+            auto > 0 && (
+              <span className="pf-hint">
+                Посчитаем по БЖУ: <b>{fmtKcal(auto)} ккал</b>
+              </span>
+            )
+          )}
+        </label>
+
+        <div className="pf-macros">
+          {MACROS.map((m) => (
+            <label key={m.key} className="field pf-field" htmlFor={`pf-${m.key}`}>
+              <span className="nw">
+                <span style={{ color: m.color }}>●</span> {m.label}
+              </span>
+              {numInput(m.key, 'г', '0')}
+            </label>
+          ))}
+        </div>
+        {(['p', 'f', 'c'] as const).some((k) => errFor(k)) && <FieldError text={error!.message} />}
+
+        <div className="pf-actions">
+          <button className="btn btn-primary btn-lg btn-block" type="submit">
+            {editId ? 'Сохранить изменения' : 'Сохранить продукт'}
           </button>
-        )}
+          {editId && (
+            <button type="button" className="btn btn-outline btn-block" onClick={reset}>
+              Отмена
+            </button>
+          )}
+        </div>
       </form>
 
       <div className="section-head prod-list-head">
@@ -222,24 +221,39 @@ export function Products({
         <span className="small muted">{list.length || ''}</span>
       </div>
       <div className="list prod-list">
-        {list.length === 0 && <div className="empty">Здесь будут продукты, которые вы добавите сами.</div>}
+        {list.length === 0 && (
+          <div className="empty prod-empty">
+            <p>Здесь только продукты, которые вы добавили сами. Нужны лишь калории и БЖУ.</p>
+            <button
+              className="btn btn-outline"
+              onClick={() => {
+                reset();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                refs.current.name?.focus({ preventScroll: true });
+              }}
+            >
+              <Icon name="plus" size={18} />
+              Добавить продукт
+            </button>
+          </div>
+        )}
         {list.map((x) => (
-          <div className="row" key={x.id}>
-            <FoodThumb food={x} />
+          <div className={`row${editId === x.id ? ' selected' : ''}`} key={x.id}>
             <span className="row-main">
               <span className="row-title">{x.name}</span>
               <span className="small muted">
                 {fmtKcal(x.kcal)} ккал · Б {fmt1(x.p)} · Ж {fmt1(x.f)} · У {fmt1(x.c)}
-                {x.piece ? ` · 1 ${x.pieceName ?? 'шт'} = ${fmtInt(x.piece)} г` : ''}
               </span>
             </span>
-            <button className="icon-btn ghost" aria-label={`Изменить ${x.name}`} onClick={() => startEdit(x)}>
+            <button className="icon-btn ghost" aria-label={`Изменить ${x.name}`} title="Изменить" onClick={() => startEdit(x)}>
               <Icon name="pencil" size={20} />
             </button>
             <button
               className="icon-btn ghost"
               aria-label={`Удалить ${x.name}`}
+              title="Удалить"
               onClick={async () => {
+                if (editId === x.id) reset();
                 await softDeleteCustomFood(x.id);
                 onDeleted(x);
               }}
@@ -250,5 +264,13 @@ export function Products({
         ))}
       </div>
     </>
+  );
+}
+
+function FieldError({ text }: { text: string }) {
+  return (
+    <span id="pf-err" className="pf-err" role="alert">
+      {text}
+    </span>
   );
 }

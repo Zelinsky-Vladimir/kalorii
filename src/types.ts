@@ -51,6 +51,12 @@ export interface CustomFood extends Syncable, Per100 {
   pieceName?: string;
   /** штрих-код: только цифры, EAN-13 / EAN-8 */
   barcode?: string;
+  /**
+   * Откуда продукт: 'user' — человек ввёл сам (форма «Свой продукт»), 'off' — сохранён автоматически
+   * из Open Food Facts (поиск «В мире» или сканер). Только на этом устройстве, на сервер не уходит.
+   * У старых продуктов поля нет — см. isOwnFood.
+   */
+  origin?: 'user' | 'off';
 }
 
 export interface Goals extends Per100 {

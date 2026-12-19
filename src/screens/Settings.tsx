@@ -8,8 +8,6 @@ import { signOut } from '../lib/supabase';
 import { syncText } from '../components/SyncLine';
 import { desktop } from '../lib/desktop';
 import { setTheme, useTheme, type ThemeChoice } from '../lib/theme';
-import { PHOTO_CREDITS_URL } from '../lib/foodPhotos';
-import { Sheet } from '../components/ui';
 
 const FIELDS = [
   { key: 'kcal', label: 'Калории', unit: 'ккал', color: 'var(--acc)' },
@@ -173,7 +171,6 @@ export function Settings({ notify, onLogin }: { notify: (text: string) => void; 
         Значения продуктов взяты из таблиц состава продуктов и USDA FoodData Central. Это средние данные: у конкретной
         марки цифры на этикетке могут отличаться.
       </p>
-      <PhotoCredits />
       <DesktopVersion />
     </>
   );
@@ -198,41 +195,6 @@ function ThemePicker() {
         ))}
       </div>
     </section>
-  );
-}
-
-/** Строка об источниках картинок + шторка со списком авторов и лицензий */
-function PhotoCredits() {
-  const [text, setText] = useState<string | null>(null);
-  const open = async () => {
-    setText('Загружаем…');
-    try {
-      const r = await fetch(PHOTO_CREDITS_URL);
-      setText(r.ok ? await r.text() : 'Не получилось открыть список.');
-    } catch {
-      setText('Не получилось открыть список.');
-    }
-  };
-  return (
-    <>
-      <p className="tiny muted set-foot" style={{ margin: '10px 4px 0', lineHeight: '17px' }}>
-        Фото упаковок — Open Food Facts, фото продуктов — Wikimedia Commons и TheMealDB.{' '}
-        <button className="credits-link" onClick={open}>
-          Авторы и лицензии
-        </button>
-      </p>
-      {text !== null && (
-        <Sheet label="Авторы и лицензии фото" onClose={() => setText(null)}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-            <h2 style={{ fontSize: 17, fontWeight: 700 }}>Авторы и лицензии фото</h2>
-            <button className="btn" onClick={() => setText(null)}>
-              Закрыть
-            </button>
-          </div>
-          <pre className="credits-text">{text}</pre>
-        </Sheet>
-      )}
-    </>
   );
 }
 

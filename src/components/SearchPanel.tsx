@@ -9,7 +9,6 @@ import type { OnlineFood } from '../lib/offSearch';
 import { offSource, useOnlineSearch } from '../lib/onlineSearch';
 import { amountText, fallbackHint, parseQuantityQuery, quantityFor, type ParsedAmount } from '../lib/quantityQuery';
 import { Highlight, Icon } from './ui';
-import { FoodThumb } from './FoodThumb';
 
 interface Props {
   index: IndexedFood[];
@@ -38,7 +37,7 @@ interface Item {
   online?: OnlineFood;
 }
 
-const NOTE_SAVED = 'Сохранили в «Мои продукты» — в следующий раз найдётся сразу, даже без интернета';
+const NOTE_SAVED = 'Сохранили на устройстве — в следующий раз найдётся сразу, даже без интернета';
 /** сколько продуктов из интернета показать сразу */
 const ONLINE_FIRST = 8;
 
@@ -189,7 +188,6 @@ export function SearchPanel({ index, recent, desktop, inputRef, onPick, onAdd, o
         c: o.c,
         piece: o.piece,
         pieceName: o.pieceName,
-        image: o.image,
       });
       return customToFood(saved);
     } finally {
@@ -283,19 +281,18 @@ export function SearchPanel({ index, recent, desktop, inputRef, onPick, onAdd, o
           onClick={() => (desktop ? setSel(i) : pick(it))}
           onDoubleClick={() => desktop && addNow(it)}
         >
-          <FoodThumb food={o ? { name: o.name, image: o.image } : it.food} />
           <span className="row-main">
-          <span className="row-title">
-            <Highlight text={o ? o.title : it.food.name} query={text} />
-            {it.food.custom && <span className="tiny muted"> · свой</span>}
-          </span>
-          {sub}
-          {amount && it.fallback && (
-            <span className="tiny" style={{ color: 'var(--f)' }}>
-              {fallbackHint(amount)}
+            <span className="row-title">
+              <Highlight text={o ? o.title : it.food.name} query={text} />
+              {it.food.custom && <span className="tiny muted"> · свой</span>}
             </span>
-          )}
-          {saving === it.key && <span className="tiny muted">Сохраняем в «Мои продукты»…</span>}
+            {sub}
+            {amount && it.fallback && (
+              <span className="tiny" style={{ color: 'var(--f)' }}>
+                {fallbackHint(amount)}
+              </span>
+            )}
+            {saving === it.key && <span className="tiny muted">Сохраняем…</span>}
           </span>
         </button>
         {amount && !isSel && (
@@ -414,7 +411,6 @@ export function SearchPanel({ index, recent, desktop, inputRef, onPick, onAdd, o
                 {onlineIncomplete.map((o) => (
                   <div key={o.key} className="row">
                     <button className="row-btn" onClick={() => onCreateCustom(o.name)}>
-                      <FoodThumb food={{ name: o.name, image: o.image }} />
                       <span className="row-main">
                         <span className="row-title">
                           <Highlight text={o.title} query={text} />

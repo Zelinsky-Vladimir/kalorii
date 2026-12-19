@@ -30,7 +30,7 @@ import { useSyncStatus } from './lib/sync';
 // сканер грузится только при открытии (камера и распознавание — отдельный кусок кода)
 const Scanner = lazy(() => import('./components/Scanner'));
 
-const NOTE_SAVED = 'Нашли в Open Food Facts и сохранили в «Мои продукты»';
+const NOTE_SAVED = 'Нашли в Open Food Facts — в следующий раз узнаем сразу';
 const NOTE_MISSING = 'Такого кода нет в базе — перепишите цифры с этикетки, в следующий раз узнаем сразу';
 const NOTE_PARTIAL = 'В базе нашлась только часть данных — допишите цифры с этикетки, в следующий раз узнаем сразу';
 const NOTE_OFFLINE = 'Нет интернета, поэтому не смогли поискать код в базе — перепишите цифры с этикетки, в следующий раз узнаем сразу';
@@ -38,8 +38,8 @@ const NOTE_OFFLINE = 'Нет интернета, поэтому не смогл�
 type Tab = 'diary' | 'stats' | 'products' | 'settings' | 'login';
 const TABS: { id: Tab; label: string; icon: IconName }[] = [
   { id: 'diary', label: 'Дневник', icon: 'diary' },
-  { id: 'stats', label: 'График', icon: 'chart' },
   { id: 'products', label: 'Продукты', icon: 'box' },
+  { id: 'stats', label: 'График', icon: 'chart' },
   { id: 'settings', label: 'Настройки', icon: 'settings' },
 ];
 
@@ -270,7 +270,7 @@ export default function App() {
               />
             </section>
             <section className="d-entries" aria-label="Записи за день">
-              <EntryList entries={entries} foods={foods} onEdit={setEditing} onDelete={deleteEntry} desktop />
+              <EntryList entries={entries} onEdit={setEditing} onDelete={deleteEntry} desktop />
             </section>
           </main>
         ) : tab === 'login' ? (
@@ -313,7 +313,7 @@ export default function App() {
             <DayHeader date={date} setDate={setDate} />
             <SyncLine onLogin={() => openTab('login')} />
             <DaySummary entries={entries} goals={goals} />
-            <EntryList entries={entries} foods={foods} onEdit={setEditing} onDelete={deleteEntry} />
+            <EntryList entries={entries} onEdit={setEditing} onDelete={deleteEntry} />
           </>
         ) : (
           otherScreen

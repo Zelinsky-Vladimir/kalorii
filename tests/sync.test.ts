@@ -90,3 +90,8 @@ test('докачка с запасом 2 минуты', () => {
   assert.equal(pullSince(undefined), '1970-01-01T00:00:00Z');
   assert.equal(pullSince('2026-12-14T10:02:00.000Z'), '2026-12-14T10:00:00.000Z');
 });
+
+test('отметка «добавил сам / из Open Food Facts» на сервер не уходит (колонки там нет)', () => {
+  const food: CustomFood = { id: 'o', name: 'Сырники', kcal: 220, p: 15, f: 9, c: 18, origin: 'user', updated_at: 5, deleted_at: null, dirty: 1 };
+  assert.equal('origin' in foodToRemote(food), false);
+});

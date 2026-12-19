@@ -147,7 +147,11 @@ async function pull(): Promise<void> {
   );
   await pullTable<RemoteCustomFood>('custom_foods', (rows) =>
     db.transaction('rw', db.customFoods, async () => {
-      for (const r of rows) if (remoteWins(await db.customFoods.get(r.id), r)) await db.customFoods.put(foodFromRemote(r));
+      for (const r of rows) {
+        const local = await db.customFoods.get(r.id);
+        // origin хранится только на устройстве — версия с сервера его не затирает
+        if (remoteWins(local, r)) await db.customFoods.put({ ...foodFromRemote(r), ...(local?.origin ? { origin: local.origin } : {}) });
+      }
     }),
   );
   const { data, error } = await supabase!.from('goals').select('*').maybeSingle();
